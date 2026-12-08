@@ -1,0 +1,15 @@
+{
+  "name": "agriconnect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgriConnect - Farmer-to-Buyer Agricultural Marketplace for Guntur, Krishna & Bapatla Districts, Andhra Pradesh",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "start:server": "npm --prefix server run start",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "migrate": "npm --prefix server run migrate",
+    "seed": "npm --prefix server run seed",
+    "test:server": "npm --prefix server test"
+  }
+}
