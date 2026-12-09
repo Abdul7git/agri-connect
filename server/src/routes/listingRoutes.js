@@ -3,7 +3,7 @@ const { z } = require('zod');
 const db = require('../config/db');
 const { authenticate, optionalAuth, requireRole } = require('../middleware/auth');
 const { validateBody } = require('../middleware/validate');
-const { cropImageUpload } = require('../middleware/upload');
+const { cropImageUpload, livestockVideoUpload } = require('../middleware/upload');
 const { haversineDistanceKm } = require('../utils/geo');
 const { getMsg } = require('../utils/i18n');
 const { logListingHistory } = require('../services/auditService');
@@ -12,7 +12,10 @@ const { findMatchingRequirementsForListing } = require('../services/matchingServ
 const router = express.Router();
 
 const optionalNullableNum = (schema) =>
-  z.preprocess((v) => (v === '' || v === null || v === undefined ? null : v), schema.nullable().optional());
+  z.preprocess(
+    (v) => (v === undefined ? undefined : v === '' || v === null ? null : v),
+    schema.nullable().optional()
+  );
 
 const createListingSchema = z
   .object({
@@ -25,6 +28,14 @@ const createListingSchema = z
     milkCapacityLiters: optionalNullableNum(z.coerce.number().min(0).max(100)),
     pregnancyMonths: optionalNullableNum(z.coerce.number().int().min(0).max(12)),
     calvingNumber: optionalNullableNum(z.coerce.number().int().min(0).max(25)),
+    purposeOfSale: z.enum(['MILK_PRODUCTION', 'BREEDING', 'MEAT', 'OTHER']).optional().nullable(),
+    animalAge: optionalNullableNum(z.coerce.number().min(0).max(50)),
+    animalAgeUnit: z.enum(['YEARS', 'MONTHS']).optional().nullable(),
+    animalGender: z.enum(['FEMALE', 'MALE']).optional().nullable(),
+    priceNegotiable: z.boolean().optional().default(false),
+    vaccinationStatus: z.string().max(120).optional().nullable(),
+    healthNotes: z.string().max(500).optional().nullable(),
+    videoUrl: z.string().max(500).optional().nullable(),
     totalQuantity: z.coerce.number().positive(),
     availableQuantity: z.coerce.number().min(0).optional(),
     unitId: z.coerce.number().int().positive(),
@@ -55,6 +66,14 @@ const updateListingSchema = z.object({
   milkCapacityLiters: optionalNullableNum(z.coerce.number().min(0).max(100)),
   pregnancyMonths: optionalNullableNum(z.coerce.number().int().min(0).max(12)),
   calvingNumber: optionalNullableNum(z.coerce.number().int().min(0).max(25)),
+  purposeOfSale: z.enum(['MILK_PRODUCTION', 'BREEDING', 'MEAT', 'OTHER']).optional().nullable(),
+  animalAge: optionalNullableNum(z.coerce.number().min(0).max(50)),
+  animalAgeUnit: z.enum(['YEARS', 'MONTHS']).optional().nullable(),
+  animalGender: z.enum(['FEMALE', 'MALE']).optional().nullable(),
+  priceNegotiable: z.boolean().optional(),
+  vaccinationStatus: z.string().max(120).optional().nullable(),
+  healthNotes: z.string().max(500).optional().nullable(),
+  videoUrl: z.string().max(500).optional().nullable(),
   totalQuantity: z.coerce.number().positive().optional(),
   availableQuantity: z.coerce.number().min(0).optional(),
   unitId: z.coerce.number().int().positive().optional(),
@@ -81,6 +100,14 @@ const batchListingItemSchema = z
     milkCapacityLiters: optionalNullableNum(z.coerce.number().min(0).max(100)),
     pregnancyMonths: optionalNullableNum(z.coerce.number().int().min(0).max(12)),
     calvingNumber: optionalNullableNum(z.coerce.number().int().min(0).max(25)),
+    purposeOfSale: z.enum(['MILK_PRODUCTION', 'BREEDING', 'MEAT', 'OTHER']).optional().nullable(),
+    animalAge: optionalNullableNum(z.coerce.number().min(0).max(50)),
+    animalAgeUnit: z.enum(['YEARS', 'MONTHS']).optional().nullable(),
+    animalGender: z.enum(['FEMALE', 'MALE']).optional().nullable(),
+    priceNegotiable: z.boolean().optional().default(false),
+    vaccinationStatus: z.string().max(120).optional().nullable(),
+    healthNotes: z.string().max(500).optional().nullable(),
+    videoUrl: z.string().max(500).optional().nullable(),
     totalQuantity: z.coerce.number().positive(),
     unitId: z.coerce.number().int().positive(),
     expectedPrice: z.coerce.number().positive(),
@@ -315,6 +342,18 @@ router.post('/upload-images', authenticate, requireRole('FARMER'), cropImageUplo
   }
 });
 
+// Upload optional short livestock video clip
+router.post('/upload-video', authenticate, requireRole('FARMER'), livestockVideoUpload.single('video'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: true, message: 'No video file uploaded.' });
+    }
+    res.json({ success: true, url: `/uploads/crops/${req.file.filename}`, sizeBytes: req.file.size });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Listing Details
 router.get('/:id', optionalAuth, async (req, res, next) => {
   try {
@@ -441,10 +480,12 @@ async function insertSingleListing(conn, farmer, data) {
     const productCode = prodCodeRows[0]?.product_code;
     if (data.listingStatus !== 'DRAFT' && (productCode === 'DAIRY_COW' || productCode === 'BUFFALO')) {
       const hasBreed = Boolean(data.varietyId || (data.customVarietyText && data.customVarietyText.trim()));
+      const isMale = data.animalGender === 'MALE';
       const hasMilkingOrPreg =
+        isMale ||
         (data.milkCapacityLiters !== null && data.milkCapacityLiters !== undefined && data.milkCapacityLiters > 0) ||
         (data.pregnancyMonths !== null && data.pregnancyMonths !== undefined && data.pregnancyMonths >= 0);
-      const hasCalving = data.calvingNumber !== null && data.calvingNumber !== undefined && data.calvingNumber >= 0;
+      const hasCalving = isMale || (data.calvingNumber !== null && data.calvingNumber !== undefined && data.calvingNumber >= 0);
       if (!hasBreed || !hasMilkingOrPreg || !hasCalving) {
         const err = new Error('For Cow or Buffalo listings, Breed, Milking Capacity or Months Pregnant, and Calving Number are required.');
         err.status = 400;
@@ -459,11 +500,13 @@ async function insertSingleListing(conn, farmer, data) {
     `INSERT INTO farmer_product_listing_t
      (farmer_id, farm_id, category_id, product_id, variety_id, custom_variety_text,
       milk_capacity_liters, pregnancy_months, calving_number,
+      purpose_of_sale, animal_age, animal_age_unit, animal_gender,
+      price_negotiable, vaccination_status, health_notes, video_url,
       total_quantity, available_quantity, unit_id, expected_price, price_unit_id,
       harvest_status, expected_harvest_date, grade_id, delivery_option,
       description_text, voice_note_transcript, district_id, mandal_id, village_id,
       latitude, longitude, listing_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       farmer.farmer_id,
       data.farmId || null,
@@ -474,6 +517,14 @@ async function insertSingleListing(conn, farmer, data) {
       data.milkCapacityLiters ?? null,
       data.pregnancyMonths ?? null,
       data.calvingNumber ?? null,
+      data.purposeOfSale || null,
+      data.animalAge ?? null,
+      data.animalAgeUnit || null,
+      data.animalGender || null,
+      data.priceNegotiable ? 1 : 0,
+      data.vaccinationStatus || null,
+      data.healthNotes || null,
+      data.videoUrl || null,
       data.totalQuantity,
       availableQty,
       data.unitId,
@@ -637,6 +688,8 @@ router.put('/:id', authenticate, requireRole('FARMER', 'ADMIN'), validateBody(up
     await db.execute(
       `UPDATE farmer_product_listing_t
        SET variety_id = ?, custom_variety_text = ?, milk_capacity_liters = ?, pregnancy_months = ?, calving_number = ?,
+           purpose_of_sale = ?, animal_age = ?, animal_age_unit = ?, animal_gender = ?,
+           price_negotiable = ?, vaccination_status = ?, health_notes = ?, video_url = ?,
            total_quantity = ?, available_quantity = ?,
            unit_id = ?, expected_price = ?, price_unit_id = ?, harvest_status = ?,
            expected_harvest_date = ?, grade_id = ?, delivery_option = ?, description_text = ?,
@@ -648,6 +701,14 @@ router.put('/:id', authenticate, requireRole('FARMER', 'ADMIN'), validateBody(up
         data.milkCapacityLiters !== undefined ? data.milkCapacityLiters : existing.milk_capacity_liters,
         data.pregnancyMonths !== undefined ? data.pregnancyMonths : existing.pregnancy_months,
         data.calvingNumber !== undefined ? data.calvingNumber : existing.calving_number,
+        data.purposeOfSale !== undefined ? data.purposeOfSale : existing.purpose_of_sale,
+        data.animalAge !== undefined ? data.animalAge : existing.animal_age,
+        data.animalAgeUnit !== undefined ? data.animalAgeUnit : existing.animal_age_unit,
+        data.animalGender !== undefined ? data.animalGender : existing.animal_gender,
+        data.priceNegotiable !== undefined ? (data.priceNegotiable ? 1 : 0) : existing.price_negotiable,
+        data.vaccinationStatus !== undefined ? data.vaccinationStatus : existing.vaccination_status,
+        data.healthNotes !== undefined ? data.healthNotes : existing.health_notes,
+        data.videoUrl !== undefined ? data.videoUrl : existing.video_url,
         data.totalQuantity ?? existing.total_quantity,
         nextAvailableQty,
         data.unitId ?? existing.unit_id,

@@ -52,13 +52,18 @@ export default function ListingCard({ listing }) {
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
           <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--green-primary)' }}>
             ₹{Number(listing.expected_price).toLocaleString('en-IN')}
           </span>
           <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)', fontWeight: 600 }}>
             / {pick(listing.price_unit_name_en, listing.price_unit_name_te)}
           </span>
+          {Boolean(listing.price_negotiable) && (
+            <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
+              {lang === 'te' ? 'చర్చించవచ్చు' : 'Negotiable'}
+            </span>
+          )}
         </div>
         {prodInfo?.market_price_min && (
           <div style={{ fontSize: '0.8rem', color: 'var(--earth-amber)', fontWeight: 700 }}>
@@ -67,8 +72,23 @@ export default function ListingCard({ listing }) {
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-          {(listing.milk_capacity_liters != null || listing.pregnancy_months != null || listing.calving_number != null) && (
+          {(listing.milk_capacity_liters != null || listing.pregnancy_months != null || listing.calving_number != null || listing.animal_age != null || listing.animal_gender || listing.purpose_of_sale) && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 2 }}>
+              {listing.purpose_of_sale && (
+                <span className="badge badge-gray" style={{ fontSize: '0.74rem' }}>
+                  🎯 {listing.purpose_of_sale.replace('_', ' ')}
+                </span>
+              )}
+              {listing.animal_age != null && (
+                <span className="badge badge-gray" style={{ fontSize: '0.74rem' }}>
+                  {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? (lang === 'te' ? 'నెలలు' : 'mo') : (lang === 'te' ? 'సం॥' : 'yrs')}
+                </span>
+              )}
+              {listing.animal_gender && (
+                <span className="badge badge-gray" style={{ fontSize: '0.74rem' }}>
+                  {listing.animal_gender === 'MALE' ? (lang === 'te' ? 'మగ' : 'Male') : (lang === 'te' ? 'ఆడ' : 'Female')}
+                </span>
+              )}
               {listing.milk_capacity_liters != null && (
                 <span className="badge badge-blue" style={{ fontSize: '0.75rem' }}>
                   🥛 {listing.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}

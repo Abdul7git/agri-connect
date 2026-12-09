@@ -147,9 +147,13 @@ export default function AddProductWizardPage() {
     }));
 
     if (preselectedCat) {
+      if (preselectedCat.category_code === 'LIVESTOCK') {
+        navigate('/farmer/livestock-multi', { replace: true });
+        return;
+      }
       setStep((s) => (s === 1 ? 2 : s));
     }
-  }, [farmerProfile, districts, units, grades, categories, requestedCategoryCode]);
+  }, [farmerProfile, districts, units, grades, categories, requestedCategoryCode, navigate]);
 
   // Auto-save draft locally for slow internet resilience
   useEffect(() => {
@@ -233,6 +237,12 @@ export default function AddProductWizardPage() {
       setUploadingImgs(false);
     }
   };
+
+  useEffect(() => {
+    if (step >= 2 && selectedCategory?.category_code === 'LIVESTOCK') {
+      navigate('/farmer/livestock-multi', { replace: true });
+    }
+  }, [step, selectedCategory, navigate]);
 
   const hasCropSelected = Boolean(form.productId || (form.isOtherCrop && form.customProductName?.trim().length >= 2));
 
@@ -355,10 +365,11 @@ export default function AddProductWizardPage() {
                   key={cat.category_id}
                   type="button"
                   onClick={() => {
-                    const defaultCatUnit =
-                      cat.category_code === 'LIVESTOCK'
-                        ? String(units.find((u) => u.unit_code === 'HEAD')?.unit_id || form.unitId)
-                        : String(units.find((u) => u.unit_code === 'QUINTAL')?.unit_id || form.unitId);
+                    if (cat.category_code === 'LIVESTOCK') {
+                      navigate('/farmer/livestock-multi');
+                      return;
+                    }
+                    const defaultCatUnit = String(units.find((u) => u.unit_code === 'QUINTAL')?.unit_id || form.unitId);
                     setForm({
                       ...form,
                       categoryId: String(cat.category_id),
@@ -1113,7 +1124,19 @@ export default function AddProductWizardPage() {
           )}
 
           {step < 10 ? (
-            <button type="button" disabled={!canGoNext()} onClick={() => setStep(step + 1)} className="btn btn-primary btn-lg">
+            <button
+              type="button"
+              disabled={!canGoNext()}
+              onClick={() => {
+                if (step === 1 && selectedCategory?.category_code === 'LIVESTOCK') {
+                  setForm((prev) => ({ ...prev, categoryId: '' }));
+                  navigate('/farmer/livestock-multi');
+                  return;
+                }
+                setStep(step + 1);
+              }}
+              className="btn btn-primary btn-lg"
+            >
               <span>{t('common.next')}</span>
               <ArrowRight size={20} />
             </button>

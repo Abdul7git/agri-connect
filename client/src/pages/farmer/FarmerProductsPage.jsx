@@ -151,15 +151,18 @@ export default function FarmerProductsPage() {
                     </span>
                     <span className="badge badge-blue">{t(`harvestStatus.${item.harvest_status}`)}</span>
                   </div>
-                  {(item.milk_capacity_liters != null || item.pregnancy_months != null || item.calving_number != null) && (
+                  {(item.milk_capacity_liters != null || item.pregnancy_months != null || item.calving_number != null || item.purpose_of_sale || item.animal_age != null || item.animal_gender) && (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6, fontSize: '0.82rem', fontWeight: 700, color: '#92400e' }}>
+                      {item.purpose_of_sale && <span>🎯 {item.purpose_of_sale.replace('_', ' ')}</span>}
+                      {item.animal_age != null && <span>{item.animal_age} {item.animal_age_unit === 'MONTHS' ? 'mo' : 'yrs'}</span>}
+                      {item.animal_gender && <span>{item.animal_gender}</span>}
                       {item.milk_capacity_liters != null && <span>🥛 {item.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}</span>}
                       {item.pregnancy_months != null && <span>🤰 {item.pregnancy_months} {lang === 'te' ? 'నెలల చూడి' : 'mo pregnant'}</span>}
                       {item.calving_number != null && <span>🐄 {lang === 'te' ? `${item.calving_number}వ ఈత` : `Calving #${item.calving_number}`}</span>}
                     </div>
                   )}
                   <div style={{ marginTop: 6, fontWeight: 700, color: 'var(--green-primary)', fontSize: '1.08rem' }}>
-                    ₹{Number(item.expected_price).toLocaleString('en-IN')} / {pick(item.price_unit_name_en, item.price_unit_name_te)} •{' '}
+                    ₹{Number(item.expected_price).toLocaleString('en-IN')} / {pick(item.price_unit_name_en, item.price_unit_name_te)}{item.price_negotiable ? (lang === 'te' ? ' (చర్చించవచ్చు)' : ' (Negotiable)') : ''} •{' '}
                     {item.available_quantity} / {item.total_quantity} {pick(item.unit_name_en, item.unit_name_te)}
                   </div>
                   {item.description_text && (

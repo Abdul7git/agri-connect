@@ -333,12 +333,13 @@ export default function LandingPage() {
         <section className="home-hero-grid">
           {/* Left Hero Carousel */}
           <div
+            className="home-hero-card"
             style={{
               position: 'relative',
-              minHeight: 304,
-              borderRadius: 18,
+              minHeight: 318,
+              borderRadius: 20,
               overflow: 'hidden',
-              boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+              boxShadow: '0 16px 36px rgba(15, 23, 42, 0.11)',
               background: '#14532d',
             }}
           >
@@ -534,14 +535,15 @@ export default function LandingPage() {
           <div className="home-promo-stack">
             {/* Top Promo: Farm Equipment at Best Price */}
             <div
+              className="home-promo-card"
               style={{
                 position: 'relative',
-                borderRadius: 16,
+                borderRadius: 18,
                 overflow: 'hidden',
-                minHeight: 145,
+                minHeight: 152,
                 background: '#e6f6e8',
                 border: '1px solid #cce8d0',
-                boxShadow: '0 4px 14px rgba(15,23,42,0.05)',
+                boxShadow: '0 8px 20px rgba(15,23,42,0.06)',
               }}
             >
               <img
@@ -599,30 +601,48 @@ export default function LandingPage() {
 
             {/* Bottom Promo: Dairy Cattle & Livestock */}
             <div
+              className="home-promo-card"
               style={{
                 position: 'relative',
-                borderRadius: 16,
+                borderRadius: 18,
                 overflow: 'hidden',
-                minHeight: 145,
-                background: 'linear-gradient(135deg, #fce7f3 0%, #fff1f5 55%, #ffffff 100%)',
+                minHeight: 152,
+                background: '#fce7f3',
                 border: '1px solid #f5d0e6',
-                boxShadow: '0 4px 14px rgba(15,23,42,0.05)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '14px 18px',
-                gap: 12,
+                boxShadow: '0 8px 20px rgba(15,23,42,0.06)',
               }}
             >
               <img
-                src="/crops/cat-livestock.svg"
+                src="/home/promo-livestock.jpg"
                 alt="Dairy Cattle and Livestock"
-                style={{ width: 92, height: 92, objectFit: 'contain', flexShrink: 0 }}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center' }}
               />
-              <div style={{ flex: 1, textAlign: 'left' }}>
-                <h2 style={{ margin: '0 0 10px', fontSize: '1.12rem', fontWeight: 800, color: '#3b152b', lineHeight: 1.2 }}>
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: 'linear-gradient(90deg, rgba(253,242,248,0.97) 0%, rgba(253,242,248,0.84) 50%, rgba(253,242,248,0.06) 80%)',
+                }}
+              />
+              <div style={{ position: 'relative', zIndex: 2, padding: '16px 18px', maxWidth: '62%' }}>
+                <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#3b152b', lineHeight: 1.2 }}>
                   {lang === 'te' ? 'నాణ్యమైన పాడి & పశుసంపద' : 'Dairy Cattle & Livestock'}
                 </h2>
+                <div style={{ margin: '7px 0 10px' }}>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      background: '#fde047',
+                      color: '#111827',
+                      fontWeight: 800,
+                      fontSize: '0.73rem',
+                      padding: '2px 10px',
+                      borderRadius: 999,
+                    }}
+                  >
+                    {lang === 'te' ? 'ఆవులు • గేదెలు • మేకలు' : 'Cow • Buffalo • Poultry'}
+                  </span>
+                </div>
                 <Link
                   to={livestockLink}
                   style={{
@@ -636,7 +656,7 @@ export default function LandingPage() {
                     padding: '6px 14px',
                     borderRadius: 999,
                     border: '1px solid rgba(0,0,0,0.08)',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.07)',
                   }}
                 >
                   <span>{user?.role === 'FARMER' ? (lang === 'te' ? 'పశువులు చేర్చండి' : 'Sell Livestock') : lang === 'te' ? 'పశువులు చూడండి' : 'Explore Livestock'}</span>
@@ -657,7 +677,7 @@ export default function LandingPage() {
               className="home-quick-tile"
               style={{ background: tile.bg }}
             >
-              <div style={{ marginBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 34 }}>
+              <div className="home-quick-icon-ring">
                 {tile.icon}
               </div>
               <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#111827', lineHeight: 1.2 }}>
@@ -735,19 +755,7 @@ export default function LandingPage() {
                     <Link
                       key={item.id}
                       to={item.link}
-                      style={{
-                        width: 146,
-                        flexShrink: 0,
-                        background: '#ffffff',
-                        border: '1px solid #e5ece6',
-                        borderRadius: 12,
-                        padding: '8px 10px 10px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                        boxShadow: '0 2px 6px rgba(15,23,42,0.03)',
-                        transition: 'transform 0.15s ease, border-color 0.15s ease',
-                      }}
+                      className="home-sponsored-card"
                     >
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -851,15 +859,16 @@ export default function LandingPage() {
           {/* Right Panel: Crop Advisory & Weather Alerts */}
           <Link
             to="/ai-assistant"
+            className="home-advisory-card"
             style={{
               position: 'relative',
               borderRadius: 18,
               overflow: 'hidden',
-              minHeight: 220,
+              minHeight: 224,
               display: 'flex',
               alignItems: 'flex-start',
               background: '#14532d',
-              boxShadow: '0 6px 18px rgba(15, 23, 42, 0.1)',
+              boxShadow: '0 10px 24px rgba(15, 23, 42, 0.12)',
             }}
           >
             <img

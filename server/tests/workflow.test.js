@@ -410,6 +410,12 @@ test('6. Multiple Livestock Batch Creation & Independent Per-Listing Management'
           varietyId: murrah.variety_id,
           milkCapacityLiters: 15,
           calvingNumber: 2,
+          purposeOfSale: 'MILK_PRODUCTION',
+          animalAge: 4,
+          animalAgeUnit: 'YEARS',
+          animalGender: 'FEMALE',
+          priceNegotiable: true,
+          vaccinationStatus: 'FMD Vaccinated, Dewormed',
           totalQuantity: 1,
           unitId: headUnit.unit_id,
           expectedPrice: 98000,
@@ -473,6 +479,11 @@ test('6. Multiple Livestock Batch Creation & Independent Per-Listing Management'
   const a1 = await api('GET', `/api/listings/${aseelId}`);
   assert.equal(Number(b1.data.listing.expected_price), 102000);
   assert.equal(Number(b1.data.listing.milk_capacity_liters), 16);
+  assert.equal(b1.data.listing.purpose_of_sale, 'MILK_PRODUCTION');
+  assert.equal(Number(b1.data.listing.animal_age), 4);
+  assert.equal(b1.data.listing.animal_gender, 'FEMALE');
+  assert.equal(Number(b1.data.listing.price_negotiable), 1);
+  assert.equal(b1.data.listing.vaccination_status, 'FMD Vaccinated, Dewormed');
   assert.equal(b1.data.listing.primary_image_url, '/uploads/crops/custom-buf1.jpg');
   assert.equal(Number(b2.data.listing.expected_price), 81000);
   assert.equal(a1.data.listing.variety_name_en, 'Aseel Cock / Fighting Rooster');

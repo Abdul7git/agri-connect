@@ -74,4 +74,18 @@ const agriStoreUpload = multer({
   },
 });
 
-module.exports = { cropImageUpload, verificationDocUpload, aiImageUpload, agriStoreUpload };
+const ALLOWED_VIDEO_MIME = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
+
+const livestockVideoUpload = multer({
+  storage: createStorage('crops'),
+  limits: { fileSize: 50 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_VIDEO_MIME.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only MP4, WEBM, or MOV videos up to 50MB are allowed.'));
+    }
+  },
+});
+
+module.exports = { cropImageUpload, livestockVideoUpload, verificationDocUpload, aiImageUpload, agriStoreUpload };

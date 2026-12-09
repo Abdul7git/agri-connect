@@ -518,7 +518,7 @@ const PRODUCTS = [
     varieties: [
       { code: 'COW_ONGOLE', name_en: 'Ongole Breed', name_te: 'ఒంగోలు జాతి' },
       { code: 'COW_JERSEY', name_en: 'Jersey Cross (High Milk)', name_te: 'జెర్సీ క్రాస్' },
-      { code: 'COW_HF', name_en: 'HF Crossbred', name_te: 'హెచ్‌ఎఫ్ (HF) ఆవు' },
+      { code: 'COW_HF', name_en: 'HF (Holstein Friesian)', name_te: 'హెచ్‌ఎఫ్ (HF) ఆవు' },
       { code: 'COW_SAHIWAL', name_en: 'Sahiwal / Gir', name_te: 'సాహివాల్ / గిర్ ఆవు' },
     ],
   },

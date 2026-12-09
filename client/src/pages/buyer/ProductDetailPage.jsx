@@ -180,31 +180,59 @@ export default function ProductDetailPage() {
               {listing.variety_name_en ? pick(listing.variety_name_en, listing.variety_name_te) : listing.custom_variety_text || ''}
             </div>
 
-            {(listing.milk_capacity_liters != null || listing.pregnancy_months != null || listing.calving_number != null) && (
-              <div className="card" style={{ background: '#fffbeb', borderColor: '#f59e0b', padding: 12, marginBottom: 14 }}>
-                <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 6 }}>
-                  🐄 {lang === 'te' ? 'పశువు పాడి & చూడి వివరాలు' : 'Dairy Cattle & Calving Details'}
+            {(listing.milk_capacity_liters != null ||
+              listing.pregnancy_months != null ||
+              listing.calving_number != null ||
+              listing.purpose_of_sale ||
+              listing.animal_age != null ||
+              listing.animal_gender ||
+              listing.vaccination_status) && (
+              <div className="card" style={{ background: '#fffbeb', borderColor: '#f59e0b', padding: 14, marginBottom: 14 }}>
+                <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 8 }}>
+                  🐄 {lang === 'te' ? 'పశువు వివరాలు & ఆరోగ్య సమాచారం' : 'Livestock & Dairy Cattle Details'}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: '0.95rem', color: '#78350f', fontWeight: 700 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: '0.94rem', color: '#78350f', fontWeight: 700 }}>
+                  {listing.purpose_of_sale && (
+                    <span>🎯 {lang === 'te' ? 'ఉద్దేశ్యం:' : 'Purpose:'} {listing.purpose_of_sale.replace('_', ' ')}</span>
+                  )}
+                  {listing.animal_age != null && (
+                    <span>📅 {lang === 'te' ? 'వయస్సు:' : 'Age:'} {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? (lang === 'te' ? 'నెలలు' : 'Months') : (lang === 'te' ? 'సం॥' : 'Years')}</span>
+                  )}
+                  {listing.animal_gender && (
+                    <span>⚧ {lang === 'te' ? 'లింగం:' : 'Gender:'} {listing.animal_gender}</span>
+                  )}
                   {listing.milk_capacity_liters != null && (
-                    <span>🥛 {lang === 'te' ? 'పాలు:' : 'Milking Capacity:'} {listing.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}</span>
+                    <span>🥛 {lang === 'te' ? 'పాలు:' : 'Milk Yield:'} {listing.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}</span>
                   )}
                   {listing.pregnancy_months != null && (
                     <span>🤰 {lang === 'te' ? 'చూడి:' : 'Months Pregnant:'} {listing.pregnancy_months} {lang === 'te' ? 'నెలలు' : 'months'}</span>
                   )}
                   {listing.calving_number != null && (
-                    <span>🔢 {lang === 'te' ? 'ఈత సంఖ్య:' : 'Calving Number:'} {listing.calving_number}</span>
+                    <span>🔢 {lang === 'te' ? 'ఈత సంఖ్య:' : 'Lactation / Calving:'} {listing.calving_number}</span>
+                  )}
+                  {listing.vaccination_status && (
+                    <span>💉 {lang === 'te' ? 'టీకాలు:' : 'Vaccination:'} {listing.vaccination_status}</span>
                   )}
                 </div>
+                {listing.health_notes && (
+                  <div style={{ marginTop: 6, fontSize: '0.88rem', color: '#78350f' }}>
+                    {listing.health_notes}
+                  </div>
+                )}
               </div>
             )}
 
             <div style={{ padding: 14, borderRadius: 12, background: 'var(--bg-mint)', marginBottom: 16 }}>
-              <div style={{ fontSize: '1.7rem', fontWeight: 800, color: 'var(--green-primary)' }}>
-                ₹{Number(listing.expected_price).toLocaleString('en-IN')}{' '}
-                <span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>
-                  / {pick(listing.price_unit_name_en, listing.price_unit_name_te)}
-                </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: '1.7rem', fontWeight: 800, color: 'var(--green-primary)' }}>
+                  ₹{Number(listing.expected_price).toLocaleString('en-IN')}{' '}
+                  <span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>
+                    / {pick(listing.price_unit_name_en, listing.price_unit_name_te)}
+                  </span>
+                </div>
+                {Boolean(listing.price_negotiable) && (
+                  <span className="badge badge-green">{lang === 'te' ? 'ధర చర్చించవచ్చు' : 'Price Negotiable'}</span>
+                )}
               </div>
               {prodInfo?.market_price_min && (
                 <div style={{ marginTop: 6, fontSize: '0.92rem', color: 'var(--earth-amber)', fontWeight: 700 }}>
@@ -239,6 +267,13 @@ export default function ProductDetailPage() {
               <p style={{ marginTop: 14, padding: 12, background: 'var(--bg-earth)', borderRadius: 10, color: 'var(--text-secondary)' }}>
                 {listing.description_text}
               </p>
+            )}
+            {listing.video_url && listing.video_url.startsWith('/uploads/') && (
+              <video
+                src={listing.video_url}
+                controls
+                style={{ width: '100%', maxHeight: 220, borderRadius: 10, marginTop: 10 }}
+              />
             )}
           </div>
 

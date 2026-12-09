@@ -58,16 +58,25 @@ async function runMigrations({ withMasterSeed = true } = {}) {
       }
     }
 
-    // Safely extend existing SQLite farmer_product_listing_t with livestock dairy columns
+    // Safely extend existing SQLite farmer_product_listing_t with livestock detail columns
     const listingCols = sqlite.prepare(`PRAGMA table_info(farmer_product_listing_t)`).all().map((c) => c.name);
-    if (!listingCols.includes('milk_capacity_liters')) {
-      sqlite.exec(`ALTER TABLE farmer_product_listing_t ADD COLUMN milk_capacity_liters REAL NULL;`);
-    }
-    if (!listingCols.includes('pregnancy_months')) {
-      sqlite.exec(`ALTER TABLE farmer_product_listing_t ADD COLUMN pregnancy_months INTEGER NULL;`);
-    }
-    if (!listingCols.includes('calving_number')) {
-      sqlite.exec(`ALTER TABLE farmer_product_listing_t ADD COLUMN calving_number INTEGER NULL;`);
+    const extraListingCols = [
+      ['milk_capacity_liters', 'REAL NULL'],
+      ['pregnancy_months', 'INTEGER NULL'],
+      ['calving_number', 'INTEGER NULL'],
+      ['purpose_of_sale', 'TEXT NULL'],
+      ['animal_age', 'REAL NULL'],
+      ['animal_age_unit', 'TEXT NULL'],
+      ['animal_gender', 'TEXT NULL'],
+      ['price_negotiable', 'INTEGER NOT NULL DEFAULT 0'],
+      ['vaccination_status', 'TEXT NULL'],
+      ['health_notes', 'TEXT NULL'],
+      ['video_url', 'TEXT NULL'],
+    ];
+    for (const [colName, colDef] of extraListingCols) {
+      if (!listingCols.includes(colName)) {
+        sqlite.exec(`ALTER TABLE farmer_product_listing_t ADD COLUMN ${colName} ${colDef};`);
+      }
     }
     console.log('[AgriConnect] SQLite schemas applied successfully.');
   } else {

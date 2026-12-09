@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PlusCircle, Package, CalendarClock, ShoppingBasket, MessageSquare, UserCog, Sparkles, BadgeCheck, Bot, Store } from 'lucide-react';
+import { PlusCircle, Package, CalendarClock, ShoppingBasket, MessageSquare, UserCog, Sparkles, BadgeCheck, Bot, Store, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../utils/api';
@@ -34,14 +34,50 @@ export default function FarmerDashboardPage() {
 
   return (
     <div className="container" style={{ padding: '14px 16px 28px', maxWidth: 1120 }}>
-      {/* Friendly Header */}
-      <div className="card" style={{ marginBottom: 12, padding: '10px 16px', background: 'linear-gradient(135deg, #e8f5e9 0%, #ffffff 100%)', borderColor: 'var(--green-border)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+      {/* Attractive Emerald Welcome Hero */}
+      <div
+        className="card"
+        style={{
+          marginBottom: 16,
+          padding: '18px 22px',
+          background: 'linear-gradient(125deg, #14532d 0%, #1b7f3b 60%, #2e9c50 100%)',
+          borderColor: '#14532d',
+          color: '#ffffff',
+          boxShadow: '0 10px 26px rgba(20, 83, 45, 0.2)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  background: '#fde047',
+                  color: '#111827',
+                  fontSize: '0.74rem',
+                  fontWeight: 800,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                }}
+              >
+                {lang === 'te' ? 'రైతు డాష్‌బోర్డ్' : 'Farmer Portal'}
+              </span>
+              <span
+                className="badge"
+                style={{
+                  background: verificationStatus === 'VERIFIED' ? 'rgba(255,255,255,0.2)' : 'rgba(253, 224, 71, 0.22)',
+                  color: '#ffffff',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  fontSize: '0.76rem',
+                }}
+              >
+                <BadgeCheck size={14} />
+                {verificationStatus === 'VERIFIED' ? t('common.verified') : t('common.pending')}
+              </span>
+            </div>
+            <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>
               {lang === 'te' ? `నమస్కారం, ${user?.full_name || 'రైతు'}` : `Welcome, ${user?.full_name || 'Farmer'}`}
             </h1>
-            <div style={{ color: 'var(--text-secondary)', marginTop: 4, fontWeight: 600 }}>
+            <div style={{ color: 'rgba(255,255,255,0.88)', marginTop: 4, fontWeight: 600, fontSize: '0.92rem' }}>
               {farmerProfile
                 ? `${farmerProfile.village_name_te || farmerProfile.village_name_en}, ${farmerProfile.mandal_name_te || farmerProfile.mandal_name_en}, ${farmerProfile.district_name_te || farmerProfile.district_name_en}`
                 : lang === 'te'
@@ -49,10 +85,44 @@ export default function FarmerDashboardPage() {
                 : 'Please complete your profile'}
             </div>
           </div>
-          <span className={`badge ${verificationStatus === 'VERIFIED' ? 'badge-green' : 'badge-amber'}`} style={{ padding: '8px 14px', fontSize: '0.92rem' }}>
-            <BadgeCheck size={17} />
-            {verificationStatus === 'VERIFIED' ? t('common.verified') : t('common.pending')}
-          </span>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Link
+              to="/"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                background: 'rgba(255,255,255,0.16)',
+                color: '#ffffff',
+                border: '1px solid rgba(255,255,255,0.35)',
+                borderRadius: 999,
+                padding: '8px 14px',
+                fontWeight: 700,
+                fontSize: '0.86rem',
+              }}
+            >
+              <span>{lang === 'te' ? 'హోమ్ పేజీ చూడండి' : 'Home Portal'}</span>
+              <ArrowRight size={14} />
+            </Link>
+            <Link
+              to="/farmer/add-product"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                background: '#ffffff',
+                color: '#14532d',
+                borderRadius: 999,
+                padding: '8px 16px',
+                fontWeight: 800,
+                fontSize: '0.86rem',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.16)',
+              }}
+            >
+              <PlusCircle size={15} />
+              <span>{lang === 'te' ? 'పంట అమ్మండి' : 'Sell Harvest'}</span>
+            </Link>
+          </div>
         </div>
       </div>
 
