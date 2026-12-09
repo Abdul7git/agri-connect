@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140">
+  <rect width="160" height="140" fill="#ffffff"/>
+  <ellipse cx="80" cy="118" rx="40" ry="7" fill="#e5e7eb"/>
+  <rect x="48" y="24" width="64" height="88" rx="8" fill="#15803d"/>
+  <rect x="53" y="30" width="54" height="76" rx="5" fill="#f8fafc"/>
+  <rect x="53" y="30" width="54" height="20" rx="4" fill="#166534"/>
+  <text x="80" y="42" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff" font-family="Arial,sans-serif">CATTLE FEED</text>
+  <path d="M64 78c0-6 5-10 14-10h12c4 0 8 3 9 7l4 2v7h-5v9h-5v-7H74v7h-5v-9l-5 1V78Z" fill="#92400e"/>
+  <rect x="56" y="96" width="48" height="8" rx="3" fill="#16a34a"/>
+</svg>

@@ -375,3 +375,106 @@ test('5. Buffalo & Cow Livestock Validation (Breed, Milking/Pregnant & Calving N
   assert.equal(Number(detail.data.listing.pregnancy_months), 5);
   assert.equal(Number(detail.data.listing.calving_number), 3);
 });
+
+test('6. Multiple Livestock Batch Creation & Independent Per-Listing Management', async () => {
+  const fOtp = await api('POST', '/api/auth/request-otp', { body: { mobileNumber: '9848011111' } });
+  const fLogin = await api('POST', '/api/auth/verify-otp', {
+    body: { mobileNumber: '9848011111', otp: fOtp.data.devOtp },
+  });
+  const farmerToken = fLogin.data.token;
+
+  const master = await api('GET', '/api/master/bootstrap');
+  const livestockCat = master.data.categories.find((c) => c.category_code === 'LIVESTOCK');
+  const buffalo = master.data.products.find((p) => p.product_code === 'BUFFALO');
+  const poultry = master.data.products.find((p) => p.product_code === 'POULTRY');
+  const murrah = master.data.varieties.find((v) => v.variety_code === 'BUF_MURRAH');
+  const aseel = master.data.varieties.find((v) => v.variety_code === 'POULTRY_ASEEL');
+  const cock = master.data.varieties.find((v) => v.variety_code === 'POULTRY_COCK');
+  const headUnit = master.data.units.find((u) => u.unit_code === 'HEAD');
+  const birdUnit = master.data.units.find((u) => u.unit_code === 'BIRD');
+  const gradeA = master.data.grades[0];
+  assert.ok(livestockCat && buffalo && poultry && murrah && aseel && cock && headUnit && birdUnit);
+
+  // Batch publish 2 individual Buffaloes at different prices + 2 distinct Cock breed groups
+  const batchRes = await api('POST', '/api/listings/batch', {
+    token: farmerToken,
+    body: {
+      categoryId: livestockCat.category_id,
+      harvestStatus: 'READY_FOR_HARVEST',
+      expectedHarvestDate: '2026-12-08',
+      gradeId: gradeA.grade_id,
+      listingStatus: 'ACTIVE',
+      items: [
+        {
+          productId: buffalo.product_id,
+          varietyId: murrah.variety_id,
+          milkCapacityLiters: 15,
+          calvingNumber: 2,
+          totalQuantity: 1,
+          unitId: headUnit.unit_id,
+          expectedPrice: 98000,
+          priceUnitId: headUnit.unit_id,
+          imageUrls: ['/crops/prod-buffalo.svg'],
+          descriptionText: 'Buffalo #1 High milk yield',
+        },
+        {
+          productId: buffalo.product_id,
+          varietyId: murrah.variety_id,
+          milkCapacityLiters: 11,
+          calvingNumber: 1,
+          totalQuantity: 1,
+          unitId: headUnit.unit_id,
+          expectedPrice: 81000,
+          priceUnitId: headUnit.unit_id,
+          imageUrls: ['/crops/cat-livestock.svg'],
+          descriptionText: 'Buffalo #2 First lactation',
+        },
+        {
+          productId: poultry.product_id,
+          varietyId: aseel.variety_id,
+          totalQuantity: 4,
+          unitId: birdUnit.unit_id,
+          expectedPrice: 2400,
+          priceUnitId: birdUnit.unit_id,
+          descriptionText: '4 Aseel cocks',
+        },
+        {
+          productId: poultry.product_id,
+          varietyId: cock.variety_id,
+          totalQuantity: 6,
+          unitId: birdUnit.unit_id,
+          expectedPrice: 1350,
+          priceUnitId: birdUnit.unit_id,
+          descriptionText: '6 Country cocks',
+        },
+      ],
+    },
+  });
+
+  assert.equal(batchRes.status, 201);
+  assert.equal(batchRes.data.createdCount, 4);
+  assert.equal(batchRes.data.listingIds.length, 4);
+
+  const [buf1Id, buf2Id, aseelId] = batchRes.data.listingIds;
+
+  // Edit Buffalo #1 independently — verify Buffalo #2 price remains untouched
+  const editRes = await api('PUT', `/api/listings/${buf1Id}`, {
+    token: farmerToken,
+    body: {
+      expectedPrice: 102000,
+      milkCapacityLiters: 16,
+      imageUrls: ['/uploads/crops/custom-buf1.jpg'],
+    },
+  });
+  assert.equal(editRes.status, 200);
+
+  const b1 = await api('GET', `/api/listings/${buf1Id}`);
+  const b2 = await api('GET', `/api/listings/${buf2Id}`);
+  const a1 = await api('GET', `/api/listings/${aseelId}`);
+  assert.equal(Number(b1.data.listing.expected_price), 102000);
+  assert.equal(Number(b1.data.listing.milk_capacity_liters), 16);
+  assert.equal(b1.data.listing.primary_image_url, '/uploads/crops/custom-buf1.jpg');
+  assert.equal(Number(b2.data.listing.expected_price), 81000);
+  assert.equal(a1.data.listing.variety_name_en, 'Aseel Cock / Fighting Rooster');
+  assert.equal(Number(a1.data.listing.available_quantity), 4);
+});

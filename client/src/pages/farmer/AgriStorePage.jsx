@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Store, Search, MapPin, Phone, CheckCircle2, Send, Scale, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,6 +10,7 @@ export default function AgriStorePage() {
   const { lang, pick } = useLanguage();
   const { user, farmerProfile } = useAuth();
   const { districts, mandals } = useMasterData();
+  const [searchParams] = useSearchParams();
 
   const [view, setView] = useState('PRODUCTS'); // PRODUCTS | SELLERS | ENQUIRIES
   const [categories, setCategories] = useState([]);
@@ -17,8 +19,8 @@ export default function AgriStorePage() {
   const [myEnquiries, setMyEnquiries] = useState([]);
 
   const [filters, setFilters] = useState({
-    category: '',
-    search: '',
+    category: searchParams.get('category') || '',
+    search: searchParams.get('search') || searchParams.get('q') || '',
     crop: '',
     brand: '',
     districtId: '',
@@ -28,6 +30,12 @@ export default function AgriStorePage() {
     availableOnly: 'true',
     sort: 'nearest',
   });
+
+  useEffect(() => {
+    const cat = searchParams.get('category') || '';
+    const q = searchParams.get('search') || searchParams.get('q') || '';
+    setFilters((prev) => ({ ...prev, category: cat || prev.category, search: q }));
+  }, [searchParams]);
 
   const [selectedProd, setSelectedProd] = useState(null);
   const [compareIds, setCompareIds] = useState([]);

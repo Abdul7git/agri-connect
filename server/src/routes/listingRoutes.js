@@ -65,10 +65,47 @@ const updateListingSchema = z.object({
   gradeId: z.coerce.number().int().positive().optional(),
   deliveryOption: z.enum(['FARM_PICKUP', 'LOCAL_DELIVERY', 'BOTH']).optional(),
   descriptionText: z.string().max(1000).optional().nullable(),
+  imageUrls: z.array(z.string().max(500)).optional(),
   listingStatus: z
     .enum(['DRAFT', 'ACTIVE', 'PARTIALLY_SOLD', 'FULLY_SOLD', 'INACTIVE'])
     .optional(),
   remarks: z.string().max(255).optional(),
+});
+
+const batchListingItemSchema = z
+  .object({
+    productId: z.coerce.number().int().positive().optional().nullable(),
+    customProductName: z.string().trim().min(2).max(120).optional().nullable(),
+    varietyId: z.coerce.number().int().positive().optional().nullable(),
+    customVarietyText: z.string().max(120).optional().nullable(),
+    milkCapacityLiters: optionalNullableNum(z.coerce.number().min(0).max(100)),
+    pregnancyMonths: optionalNullableNum(z.coerce.number().int().min(0).max(12)),
+    calvingNumber: optionalNullableNum(z.coerce.number().int().min(0).max(25)),
+    totalQuantity: z.coerce.number().positive(),
+    unitId: z.coerce.number().int().positive(),
+    expectedPrice: z.coerce.number().positive(),
+    priceUnitId: z.coerce.number().int().positive(),
+    descriptionText: z.string().max(1000).optional().nullable(),
+    imageUrls: z.array(z.string().max(500)).optional().default([]),
+  })
+  .refine((d) => Boolean(d.productId || d.customProductName), {
+    message: 'Select an animal/product or enter a custom name for every listing',
+    path: ['productId'],
+  });
+
+const batchListingsSchema = z.object({
+  categoryId: z.coerce.number().int().positive(),
+  harvestStatus: z.enum(['UPCOMING', 'READY_FOR_HARVEST', 'ALREADY_HARVESTED']).optional().default('READY_FOR_HARVEST'),
+  expectedHarvestDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format'),
+  gradeId: z.coerce.number().int().positive(),
+  deliveryOption: z.enum(['FARM_PICKUP', 'LOCAL_DELIVERY', 'BOTH']).optional().default('FARM_PICKUP'),
+  districtId: z.coerce.number().int().positive().optional(),
+  mandalId: z.coerce.number().int().positive().optional(),
+  villageId: z.coerce.number().int().positive().optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+  listingStatus: z.enum(['DRAFT', 'ACTIVE']).optional().default('ACTIVE'),
+  items: z.array(batchListingItemSchema).min(1).max(25),
 });
 
 const BASE_LISTING_SELECT = `
@@ -367,6 +404,173 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
   }
 });
 
+async function insertSingleListing(conn, farmer, data) {
+  const districtId = data.districtId || farmer.district_id;
+  const mandalId = data.mandalId || farmer.mandal_id;
+  const villageId = data.villageId || farmer.village_id;
+  const lat = data.latitude ?? farmer.latitude ?? 16.3067;
+  const lng = data.longitude ?? farmer.longitude ?? 80.4365;
+  const availableQty = data.availableQuantity ?? data.totalQuantity;
+
+  let resolvedProductId = data.productId;
+  if (!resolvedProductId && data.customProductName) {
+    const cleanName = data.customProductName.trim();
+    const [existingProd] = await conn.query(
+      `SELECT product_id FROM mst_products WHERE LOWER(product_name_en) = ? OR product_name_te = ? LIMIT 1`,
+      [cleanName.toLowerCase(), cleanName]
+    );
+    if (existingProd.length > 0) {
+      resolvedProductId = existingProd[0].product_id;
+    } else {
+      const [catRows] = await conn.query(`SELECT image_url FROM mst_product_category WHERE category_id = ?`, [
+        data.categoryId,
+      ]);
+      const fallbackImg = catRows[0]?.image_url || '/crops/cat-livestock.svg';
+      const code = `CUSTOM_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+      const [prodRes] = await conn.execute(
+        `INSERT INTO mst_products (category_id, product_code, product_name_en, product_name_te, voice_keywords_te, image_url, default_unit_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [data.categoryId, code, cleanName, cleanName, cleanName, fallbackImg, data.unitId]
+      );
+      resolvedProductId = prodRes.insertId;
+    }
+  }
+
+  if (resolvedProductId) {
+    const [prodCodeRows] = await conn.query(`SELECT product_code FROM mst_products WHERE product_id = ?`, [resolvedProductId]);
+    const productCode = prodCodeRows[0]?.product_code;
+    if (data.listingStatus !== 'DRAFT' && (productCode === 'DAIRY_COW' || productCode === 'BUFFALO')) {
+      const hasBreed = Boolean(data.varietyId || (data.customVarietyText && data.customVarietyText.trim()));
+      const hasMilkingOrPreg =
+        (data.milkCapacityLiters !== null && data.milkCapacityLiters !== undefined && data.milkCapacityLiters > 0) ||
+        (data.pregnancyMonths !== null && data.pregnancyMonths !== undefined && data.pregnancyMonths >= 0);
+      const hasCalving = data.calvingNumber !== null && data.calvingNumber !== undefined && data.calvingNumber >= 0;
+      if (!hasBreed || !hasMilkingOrPreg || !hasCalving) {
+        const err = new Error('For Cow or Buffalo listings, Breed, Milking Capacity or Months Pregnant, and Calving Number are required.');
+        err.status = 400;
+        err.en = 'For Cow or Buffalo, please enter Breed, Milking Capacity (L/day) or Months Pregnant, and Calving Number.';
+        err.te = 'ఆవు లేదా గేదె అమ్మకానికి జాతి (Breed), పాలు ఇచ్చే సామర్థ్యం లేదా చూడి నెలలు మరియు ఈత సంఖ్య (Calving No.) తప్పనిసరిగా నమోదు చేయండి.';
+        throw err;
+      }
+    }
+  }
+
+  const [resInsert] = await conn.execute(
+    `INSERT INTO farmer_product_listing_t
+     (farmer_id, farm_id, category_id, product_id, variety_id, custom_variety_text,
+      milk_capacity_liters, pregnancy_months, calving_number,
+      total_quantity, available_quantity, unit_id, expected_price, price_unit_id,
+      harvest_status, expected_harvest_date, grade_id, delivery_option,
+      description_text, voice_note_transcript, district_id, mandal_id, village_id,
+      latitude, longitude, listing_status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      farmer.farmer_id,
+      data.farmId || null,
+      data.categoryId,
+      resolvedProductId,
+      data.varietyId || null,
+      data.customVarietyText || null,
+      data.milkCapacityLiters ?? null,
+      data.pregnancyMonths ?? null,
+      data.calvingNumber ?? null,
+      data.totalQuantity,
+      availableQty,
+      data.unitId,
+      data.expectedPrice,
+      data.priceUnitId,
+      data.harvestStatus,
+      data.expectedHarvestDate,
+      data.gradeId,
+      data.deliveryOption,
+      data.descriptionText || null,
+      data.voiceNoteTranscript || null,
+      districtId,
+      mandalId,
+      villageId,
+      lat,
+      lng,
+      data.listingStatus,
+    ]
+  );
+
+  const newId = resInsert.insertId;
+  for (let i = 0; i < (data.imageUrls || []).length; i++) {
+    await conn.execute(
+      `INSERT INTO farmer_listing_media_t (listing_id, media_type, file_url, is_primary, display_order)
+       VALUES (?, 'IMAGE', ?, ?, ?)`,
+      [newId, data.imageUrls[i], i === 0 ? 1 : 0, i]
+    );
+  }
+  return newId;
+}
+
+// Create Multiple Independent Listings in One Batch (e.g., 5 Buffaloes at different prices or 10 Cocks by breed)
+router.post('/batch', authenticate, requireRole('FARMER'), validateBody(batchListingsSchema), async (req, res, next) => {
+  try {
+    if (!req.user.farmer_id) {
+      return res.status(400).json({
+        error: true,
+        en: 'Please complete your farmer profile first.',
+        te: 'దయచేసి ముందుగా మీ రైతు ప్రొఫైల్‌ను పూర్తి చేయండి.',
+        message: 'Farmer profile incomplete.',
+      });
+    }
+
+    const body = req.validatedBody;
+    const [farmerRows] = await db.query(`SELECT * FROM farmer_profile_t WHERE farmer_id = ?`, [req.user.farmer_id]);
+    const farmer = farmerRows[0];
+
+    const created = await db.transaction(async (conn) => {
+      const results = [];
+      for (const item of body.items) {
+        const merged = {
+          categoryId: body.categoryId,
+          harvestStatus: body.harvestStatus,
+          expectedHarvestDate: body.expectedHarvestDate,
+          gradeId: body.gradeId,
+          deliveryOption: body.deliveryOption,
+          districtId: body.districtId,
+          mandalId: body.mandalId,
+          villageId: body.villageId,
+          latitude: body.latitude,
+          longitude: body.longitude,
+          listingStatus: body.listingStatus,
+          ...item,
+        };
+        const id = await insertSingleListing(conn, farmer, merged);
+        results.push({ listingId: id, totalQuantity: item.totalQuantity, expectedPrice: item.expectedPrice });
+      }
+      return results;
+    });
+
+    let totalMatches = 0;
+    for (const r of created) {
+      await logListingHistory({
+        listingId: r.listingId,
+        changedByUserId: req.user.user_id,
+        changeType: body.listingStatus === 'DRAFT' ? 'DRAFT_CREATED' : 'PUBLISHED',
+        newValues: { totalQuantity: r.totalQuantity, expectedPrice: r.expectedPrice, listingStatus: body.listingStatus },
+      });
+      if (body.listingStatus === 'ACTIVE') {
+        const matched = await findMatchingRequirementsForListing(r.listingId, { notifyBuyers: true });
+        totalMatches += matched.length;
+      }
+    }
+
+    res.status(201).json({
+      success: true,
+      createdCount: created.length,
+      listingIds: created.map((c) => c.listingId),
+      matchedBuyersCount: totalMatches,
+      en: `${created.length} independent livestock listings published successfully.`,
+      te: `${created.length} వేర్వేరు పశుసంపద జాబితాలు విజయవంతంగా నమోదు చేయబడ్డాయి.`,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Create Listing or Draft
 router.post('/', authenticate, requireRole('FARMER'), validateBody(createListingSchema), async (req, res, next) => {
   try {
@@ -383,107 +587,7 @@ router.post('/', authenticate, requireRole('FARMER'), validateBody(createListing
     const [farmerRows] = await db.query(`SELECT * FROM farmer_profile_t WHERE farmer_id = ?`, [req.user.farmer_id]);
     const farmer = farmerRows[0];
 
-    const districtId = data.districtId || farmer.district_id;
-    const mandalId = data.mandalId || farmer.mandal_id;
-    const villageId = data.villageId || farmer.village_id;
-    const lat = data.latitude ?? farmer.latitude ?? 16.3067;
-    const lng = data.longitude ?? farmer.longitude ?? 80.4365;
-    const availableQty = data.availableQuantity ?? data.totalQuantity;
-
-    const listingId = await db.transaction(async (conn) => {
-      let resolvedProductId = data.productId;
-      if (!resolvedProductId && data.customProductName) {
-        const cleanName = data.customProductName.trim();
-        const [existingProd] = await conn.query(
-          `SELECT product_id FROM mst_products WHERE LOWER(product_name_en) = ? OR product_name_te = ? LIMIT 1`,
-          [cleanName.toLowerCase(), cleanName]
-        );
-        if (existingProd.length > 0) {
-          resolvedProductId = existingProd[0].product_id;
-        } else {
-          const [catRows] = await conn.query(`SELECT image_url FROM mst_product_category WHERE category_id = ?`, [
-            data.categoryId,
-          ]);
-          const fallbackImg = catRows[0]?.image_url || '/crops/cat-vegetables.svg';
-          const code = `CUSTOM_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-          const [prodRes] = await conn.execute(
-            `INSERT INTO mst_products (category_id, product_code, product_name_en, product_name_te, voice_keywords_te, image_url, default_unit_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [data.categoryId, code, cleanName, cleanName, cleanName, fallbackImg, data.unitId]
-          );
-          resolvedProductId = prodRes.insertId;
-        }
-      }
-
-      if (resolvedProductId) {
-        const [prodCodeRows] = await conn.query(`SELECT product_code FROM mst_products WHERE product_id = ?`, [resolvedProductId]);
-        const productCode = prodCodeRows[0]?.product_code;
-        if (data.listingStatus !== 'DRAFT' && (productCode === 'DAIRY_COW' || productCode === 'BUFFALO')) {
-          const hasBreed = Boolean(data.varietyId || (data.customVarietyText && data.customVarietyText.trim()));
-          const hasMilkingOrPreg =
-            (data.milkCapacityLiters !== null && data.milkCapacityLiters !== undefined && data.milkCapacityLiters > 0) ||
-            (data.pregnancyMonths !== null && data.pregnancyMonths !== undefined && data.pregnancyMonths >= 0);
-          const hasCalving = data.calvingNumber !== null && data.calvingNumber !== undefined && data.calvingNumber >= 0;
-          if (!hasBreed || !hasMilkingOrPreg || !hasCalving) {
-            const err = new Error('For Cow or Buffalo listings, Breed, Milking Capacity or Months Pregnant, and Calving Number are required.');
-            err.status = 400;
-            err.en = 'For Cow or Buffalo, please enter Breed, Milking Capacity (L/day) or Months Pregnant, and Calving Number.';
-            err.te = 'ఆవు లేదా గేదె అమ్మకానికి జాతి (Breed), పాలు ఇచ్చే సామర్థ్యం లేదా చూడి నెలలు మరియు ఈత సంఖ్య (Calving No.) తప్పనిసరిగా నమోదు చేయండి.';
-            throw err;
-          }
-        }
-      }
-
-      const [resInsert] = await conn.execute(
-        `INSERT INTO farmer_product_listing_t
-         (farmer_id, farm_id, category_id, product_id, variety_id, custom_variety_text,
-          milk_capacity_liters, pregnancy_months, calving_number,
-          total_quantity, available_quantity, unit_id, expected_price, price_unit_id,
-          harvest_status, expected_harvest_date, grade_id, delivery_option,
-          description_text, voice_note_transcript, district_id, mandal_id, village_id,
-          latitude, longitude, listing_status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          farmer.farmer_id,
-          data.farmId || null,
-          data.categoryId,
-          resolvedProductId,
-          data.varietyId || null,
-          data.customVarietyText || null,
-          data.milkCapacityLiters ?? null,
-          data.pregnancyMonths ?? null,
-          data.calvingNumber ?? null,
-          data.totalQuantity,
-          availableQty,
-          data.unitId,
-          data.expectedPrice,
-          data.priceUnitId,
-          data.harvestStatus,
-          data.expectedHarvestDate,
-          data.gradeId,
-          data.deliveryOption,
-          data.descriptionText || null,
-          data.voiceNoteTranscript || null,
-          districtId,
-          mandalId,
-          villageId,
-          lat,
-          lng,
-          data.listingStatus,
-        ]
-      );
-
-      const newId = resInsert.insertId;
-      for (let i = 0; i < (data.imageUrls || []).length; i++) {
-        await conn.execute(
-          `INSERT INTO farmer_listing_media_t (listing_id, media_type, file_url, is_primary, display_order)
-           VALUES (?, 'IMAGE', ?, ?, ?)`,
-          [newId, data.imageUrls[i], i === 0 ? 1 : 0, i]
-        );
-      }
-
-      return newId;
-    });
+    const listingId = await db.transaction((conn) => insertSingleListing(conn, farmer, data));
 
     await logListingHistory({
       listingId,
@@ -558,6 +662,17 @@ router.put('/:id', authenticate, requireRole('FARMER', 'ADMIN'), validateBody(up
         listingId,
       ]
     );
+
+    if (Array.isArray(data.imageUrls)) {
+      await db.execute(`DELETE FROM farmer_listing_media_t WHERE listing_id = ?`, [listingId]);
+      for (let i = 0; i < data.imageUrls.length; i++) {
+        await db.execute(
+          `INSERT INTO farmer_listing_media_t (listing_id, media_type, file_url, is_primary, display_order)
+           VALUES (?, 'IMAGE', ?, ?, ?)`,
+          [listingId, data.imageUrls[i], i === 0 ? 1 : 0, i]
+        );
+      }
+    }
 
     await logListingHistory({
       listingId: Number(listingId),

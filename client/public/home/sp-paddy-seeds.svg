@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140">
+  <rect width="160" height="140" fill="#ffffff"/>
+  <ellipse cx="80" cy="118" rx="44" ry="8" fill="#e5e7eb"/>
+  <path d="M48 26c0-4 64-4 64 0l4 84c0 5-72 5-72 0l4-84Z" fill="#e9d8a6" stroke="#b48a3e" stroke-width="2"/>
+  <path d="M46 24h68v10H46z" fill="#cbb279"/>
+  <circle cx="80" cy="56" r="18" fill="#166534"/>
+  <text x="80" y="54" text-anchor="middle" font-size="9" font-weight="800" fill="#fef08a" font-family="Arial,sans-serif">PADDY</text>
+  <text x="80" y="65" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff" font-family="Arial,sans-serif">SEEDS</text>
+  <path d="M58 96c10-12 34-12 44 0-12 6-32 6-44 0Z" fill="#facc15"/>
+  <ellipse cx="116" cy="112" rx="14" ry="7" fill="#eab308"/>
+</svg>

@@ -10,6 +10,7 @@ import LoginOnboardingPage from './pages/LoginOnboardingPage';
 import NotificationsPage from './pages/NotificationsPage';
 import FarmerDashboardPage from './pages/farmer/FarmerDashboardPage';
 import AddProductWizardPage from './pages/farmer/AddProductWizardPage';
+import MultipleLivestockPage from './pages/farmer/MultipleLivestockPage';
 import FarmerProductsPage from './pages/farmer/FarmerProductsPage';
 import FarmerEnquiriesPage from './pages/farmer/FarmerEnquiriesPage';
 import FarmerProfilePage from './pages/farmer/FarmerProfilePage';
@@ -49,6 +50,7 @@ export default function App() {
                 {/* Farmer Routes */}
                 <Route path="/farmer" element={<ProtectedRoute allowedRoles={['FARMER']}><FarmerDashboardPage /></ProtectedRoute>} />
                 <Route path="/farmer/add-product" element={<ProtectedRoute allowedRoles={['FARMER']}><AddProductWizardPage /></ProtectedRoute>} />
+                <Route path="/farmer/livestock-multi" element={<ProtectedRoute allowedRoles={['FARMER']}><MultipleLivestockPage /></ProtectedRoute>} />
                 <Route path="/farmer/products" element={<ProtectedRoute allowedRoles={['FARMER']}><FarmerProductsPage /></ProtectedRoute>} />
                 <Route path="/farmer/enquiries" element={<ProtectedRoute allowedRoles={['FARMER']}><FarmerEnquiriesPage /></ProtectedRoute>} />
                 <Route path="/farmer/profile" element={<ProtectedRoute allowedRoles={['FARMER']}><FarmerProfilePage /></ProtectedRoute>} />

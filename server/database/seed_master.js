@@ -574,6 +574,8 @@ const PRODUCTS = [
     defaultUnit: 'BIRD',
     varieties: [
       { code: 'POULTRY_NATU', name_en: 'Natu Kodi (Country Hen)', name_te: 'నాటు కోడి' },
+      { code: 'POULTRY_COCK', name_en: 'Country Cock / Rooster (Punju)', name_te: 'నాటు కోడి పుంజు' },
+      { code: 'POULTRY_ASEEL', name_en: 'Aseel Cock / Fighting Rooster', name_te: 'అసీల్ కోడి పుంజు' },
       { code: 'POULTRY_KADAKNATH', name_en: 'Kadaknath', name_te: 'కడక్‌నాథ్ కోడి' },
       { code: 'POULTRY_VANARAJA', name_en: 'Vanaraja / Giriraja', name_te: 'వనరాజా / గిరిరాజా' },
     ],

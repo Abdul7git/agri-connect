@@ -143,20 +143,20 @@ export default function FarmerDashboardPage() {
         </Link>
 
         <Link
-          to="/farmer/add-product?categoryCode=LIVESTOCK"
+          to="/farmer/livestock-multi"
           className="farmer-big-card"
           style={{ background: 'linear-gradient(135deg, #fffbeb 0%, #fde68a 100%)', borderColor: '#f59e0b' }}
         >
           <span style={{ fontSize: 28, lineHeight: 1 }}>🐄</span>
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#92400e' }}>
-            {lang === 'te' ? 'పశుసంపద (Livestock)' : lang === 'hi' ? 'पशुपालन (Livestock)' : 'Sell Livestock'}
+            {lang === 'te' ? 'బహుళ పశుసంపద అమ్మకం' : lang === 'hi' ? 'पशुपालन (Multiple Livestock)' : 'Multiple Livestock'}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#b45309' }}>
             {lang === 'te'
-              ? 'ఆవులు • గేదెలు • మేకలు • గొర్రెలు • కోళ్లు'
+              ? 'ప్రతి ఆవు/గేదె/కోడికి వేర్వేరు ధర & ఫోటోలు'
               : lang === 'hi'
-              ? 'गाय • भैंस • बकरी • भेड़ • मुर्गी'
-              : 'Cows • Buffaloes • Goats • Sheep • Poultry'}
+              ? 'प्रत्येक पशु के लिए अलग मूल्य और फोटो'
+              : 'Separate price, breed & photos per animal'}
           </div>
         </Link>
       </div>

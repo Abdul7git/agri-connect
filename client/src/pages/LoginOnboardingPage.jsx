@@ -287,6 +287,20 @@ export default function LoginOnboardingPage() {
 
   return (
     <div className="container" style={{ maxWidth: 620, padding: '28px 16px 60px' }}>
+      <div style={{ textAlign: 'center', marginBottom: 14 }}>
+        <img
+          src="/logo.jpg"
+          alt="AgriConnect Logo"
+          style={{
+            height: 76,
+            width: 'auto',
+            borderRadius: 12,
+            background: '#fff',
+            padding: '4px 12px',
+            border: '1px solid var(--border-subtle)',
+          }}
+        />
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {successMsg && <div className="alert alert-success">{successMsg}</div>}
 

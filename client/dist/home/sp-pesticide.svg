@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140">
+  <rect width="160" height="140" fill="#ffffff"/>
+  <ellipse cx="80" cy="120" rx="30" ry="7" fill="#e5e7eb"/>
+  <rect x="68" y="20" width="24" height="13" rx="3" fill="#1d4ed8"/>
+  <path d="M65 33h30l5 15v62a6 6 0 0 1-6 6H66a6 6 0 0 1-6-6V48l5-15Z" fill="#2563eb"/>
+  <rect x="63" y="52" width="34" height="44" rx="4" fill="#16a34a"/>
+  <text x="80" y="70" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff" font-family="Arial,sans-serif">BIO</text>
+  <text x="80" y="81" text-anchor="middle" font-size="7" font-weight="700" fill="#dcfce7" font-family="Arial,sans-serif">PESTICIDE</text>
+  <circle cx="80" cy="89" r="3" fill="#fde047"/>
+</svg>
