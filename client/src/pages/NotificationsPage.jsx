@@ -26,7 +26,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 780, padding: '24px 16px 60px' }}>
+    <div className="container" style={{ padding: '24px 16px 60px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
         <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>
           <Bell size={22} style={{ verticalAlign: 'middle', marginRight: 8 }} />

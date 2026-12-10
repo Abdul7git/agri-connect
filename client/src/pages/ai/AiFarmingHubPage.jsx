@@ -367,7 +367,7 @@ export default function AiFarmingHubPage() {
   const filteredVarieties = varieties.filter((v) => String(v.product_id) === String(fertForm.productId));
 
   return (
-    <div className="container" style={{ padding: '20px 16px 64px', maxWidth: 1080 }}>
+    <div className="container" style={{ padding: '20px 16px 64px' }}>
       {/* Top Module Banner */}
       <div className="card" style={{ marginBottom: 20, background: 'linear-gradient(135deg, #e8f5e9 0%, #ffffff 100%)', borderColor: 'var(--green-border)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>

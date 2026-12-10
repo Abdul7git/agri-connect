@@ -123,7 +123,7 @@ export default function ProductDetailPage() {
   const prodInfo = products.find((p) => Number(p.product_id) === Number(listing.product_id));
 
   return (
-    <div className="container" style={{ maxWidth: 1080, padding: '24px 16px 64px' }}>
+    <div className="container" style={{ padding: '24px 16px 64px' }}>
       {banner && <div className="alert alert-success">{banner}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 

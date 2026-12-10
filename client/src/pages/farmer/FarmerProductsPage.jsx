@@ -99,7 +99,7 @@ export default function FarmerProductsPage() {
   };
 
   return (
-    <div className="container" style={{ padding: '24px 16px 64px', maxWidth: 1050 }}>
+    <div className="container" style={{ padding: '24px 16px 64px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18, flexWrap: 'wrap', gap: 10 }}>
         <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>{t('farmer.myProducts')}</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

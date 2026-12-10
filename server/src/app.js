@@ -19,6 +19,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const aiFarmingRoutes = require('./routes/aiFarmingRoutes');
 const agriSellerRoutes = require('./routes/agriSellerRoutes');
 const agriStoreRoutes = require('./routes/agriStoreRoutes');
+const equipmentRentalRoutes = require('./routes/equipmentRentalRoutes');
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.use('/api', apiLimiter);
 // Serve uploaded crop & verification media
 app.use('/uploads', express.static(env.uploads.dir));
 app.use('/crops', express.static(path.resolve(__dirname, '../../client/public/crops')));
+app.use('/equipment', express.static(path.resolve(__dirname, '../../client/public/equipment')));
 
 app.get('/api/health', async (_req, res) => {
   try {
@@ -74,6 +76,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/ai-farming', aiFarmingRoutes);
 app.use('/api/agri-seller', agriSellerRoutes);
 app.use('/api/agri-store', agriStoreRoutes);
+app.use('/api/equipment-rental', equipmentRentalRoutes);
 
 app.use((_req, res) => {
   res.status(404).json({ error: true, message: 'Endpoint not found' });

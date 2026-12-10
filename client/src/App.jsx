@@ -22,6 +22,11 @@ import AiFarmingHubPage from './pages/ai/AiFarmingHubPage';
 import ExpertConsultationDashboardPage from './pages/ai/ExpertConsultationDashboardPage';
 import SellerDashboardPage from './pages/seller/SellerDashboardPage';
 import AgriStorePage from './pages/farmer/AgriStorePage';
+import EquipmentMarketplacePage from './pages/equipment/EquipmentMarketplacePage';
+import ListEquipmentWizardPage from './pages/equipment/ListEquipmentWizardPage';
+import EquipmentDetailPage from './pages/equipment/EquipmentDetailPage';
+import EquipmentOwnerDashboardPage from './pages/equipment/EquipmentOwnerDashboardPage';
+import FarmerRentalsDashboardPage from './pages/equipment/FarmerRentalsDashboardPage';
 
 function ProtectedRoute({ allowedRoles, children }) {
   const { loading, user } = useAuth();
@@ -58,6 +63,14 @@ export default function App() {
                 <Route path="/expert-consultations" element={<ProtectedRoute><ExpertConsultationDashboardPage /></ProtectedRoute>} />
                 <Route path="/agri-store" element={<AgriStorePage />} />
                 <Route path="/seller" element={<ProtectedRoute allowedRoles={['AGRI_SELLER']}><SellerDashboardPage /></ProtectedRoute>} />
+
+                {/* Farm Equipment Rental Marketplace */}
+                <Route path="/equipment-rental" element={<EquipmentMarketplacePage />} />
+                <Route path="/equipment-rental/list" element={<ProtectedRoute><ListEquipmentWizardPage /></ProtectedRoute>} />
+                <Route path="/equipment-rental/edit/:id" element={<ProtectedRoute><ListEquipmentWizardPage /></ProtectedRoute>} />
+                <Route path="/equipment-rental/owner" element={<ProtectedRoute><EquipmentOwnerDashboardPage /></ProtectedRoute>} />
+                <Route path="/equipment-rental/my-bookings" element={<ProtectedRoute><FarmerRentalsDashboardPage /></ProtectedRoute>} />
+                <Route path="/equipment-rental/:id" element={<EquipmentDetailPage />} />
 
                 {/* Buyer Routes */}
                 <Route path="/buyer" element={<ProtectedRoute allowedRoles={['BUYER']}><BuyerDashboardPage /></ProtectedRoute>} />

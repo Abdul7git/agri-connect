@@ -16,6 +16,9 @@ import {
   ShoppingBag,
   ShieldCheck,
   Landmark,
+  Tractor,
+  Wrench,
+  Calendar,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -67,7 +70,7 @@ export default function Navbar() {
 
   return (
     <header className="topbar" ref={navRef}>
-      <div className="container topbar-inner" style={{ maxWidth: 1320 }}>
+      <div className="container topbar-inner">
         {/* Left Brand */}
         <Link to="/" className="brand" style={{ flexShrink: 0 }}>
           <img
@@ -102,6 +105,53 @@ export default function Navbar() {
             <ShoppingBag size={16} />
             <span>{t('nav.marketplace')}</span>
           </Link>
+
+          {/* Rent Farm Equipment Dropdown (2 Main Entry Points + Dashboards) */}
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setOpenMenu((m) => (m === 'equipment' ? null : 'equipment'))}
+              className={`topbar-nav-link ${location.pathname.startsWith('/equipment-rental') ? 'active' : ''}`}
+            >
+              <Tractor size={16} />
+              <span>{lang === 'te' ? 'యంత్రాల అద్దె' : 'Rent Farm Equipment'}</span>
+              <ChevronDown size={14} />
+            </button>
+            {openMenu === 'equipment' && (
+              <div className="topbar-dropdown-menu" style={{ minWidth: 265 }}>
+                <Link to="/equipment-rental" className="topbar-dropdown-item">
+                  <Tractor size={16} color="var(--green-primary)" />
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{lang === 'te' ? 'యంత్రం అద్దెకు తీసుకోండి' : 'Rent Equipment'}</div>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                      {lang === 'te' ? 'రైతుల కోసం ట్రాక్టర్లు, డ్రోన్లు & యంత్రాలు' : 'Browse & book nearby farm machinery'}
+                    </div>
+                  </div>
+                </Link>
+                <Link to={user ? '/equipment-rental/list' : '/login'} className="topbar-dropdown-item">
+                  <Wrench size={16} color="#d97706" />
+                  <div>
+                    <div style={{ fontWeight: 700 }}>{lang === 'te' ? 'యంత్రాన్ని అద్దెకు పెట్టండి' : 'List Equipment for Rent'}</div>
+                    <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+                      {lang === 'te' ? 'యంత్ర యజమానులకు అద్దె ఆదాయం' : 'Register machinery & earn rental income'}
+                    </div>
+                  </div>
+                </Link>
+                {user && (
+                  <>
+                    <Link to="/equipment-rental/my-bookings" className="topbar-dropdown-item">
+                      <Calendar size={16} color="#0284c7" />
+                      <span>{lang === 'te' ? 'నా యంత్ర బుకింగ్‌లు' : 'My Equipment Bookings'}</span>
+                    </Link>
+                    <Link to="/equipment-rental/owner" className="topbar-dropdown-item">
+                      <LayoutGrid size={16} color="#7c3aed" />
+                      <span>{lang === 'te' ? 'యజమాని అద్దె డాష్‌బోర్డ్' : 'Equipment Owner Dashboard'}</span>
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Services Dropdown */}
           <div style={{ position: 'relative' }}>

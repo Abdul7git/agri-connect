@@ -14,6 +14,7 @@ async function runMigrations({ withMasterSeed = true } = {}) {
       '001_initial_schema_sqlite.sql',
       '002_ai_farming_assistant_sqlite.sql',
       '003_agri_input_seller_sqlite.sql',
+      '004_equipment_rental_sqlite.sql',
     ];
     const sqlite = db.getSqliteDb();
 
@@ -80,7 +81,7 @@ async function runMigrations({ withMasterSeed = true } = {}) {
     }
     console.log('[AgriConnect] SQLite schemas applied successfully.');
   } else {
-    const schemaFiles = ['001_initial_schema.sql', '002_ai_farming_assistant.sql', '003_agri_input_seller.sql'];
+    const schemaFiles = ['001_initial_schema.sql', '002_ai_farming_assistant.sql', '003_agri_input_seller.sql', '004_equipment_rental.sql'];
     const connection = await mysql.createConnection({
       host: env.db.host,
       port: env.db.port,
@@ -109,6 +110,8 @@ async function runMigrations({ withMasterSeed = true } = {}) {
     await seedAiMasterData();
     const { seedAgriStoreMaster } = require('./seed_agri_store');
     await seedAgriStoreMaster();
+    const { seedEquipmentRental } = require('./seed_equipment_rental');
+    await seedEquipmentRental();
   }
 }
 

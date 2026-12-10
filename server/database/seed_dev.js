@@ -525,6 +525,9 @@ async function seedDevelopmentData() {
     [adminUserId, adminUserId, JSON.stringify({ note: 'Initial development sample dataset loaded' })]
   );
 
+  const { seedEquipmentRental } = require('./seed_equipment_rental');
+  await seedEquipmentRental();
+
   console.log('[DEV-SAMPLE-DATA] Development seed data inserted successfully.');
 }
 

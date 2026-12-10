@@ -251,7 +251,7 @@ export default function SellerDashboardPage() {
   const stats = dash?.stats || {};
 
   return (
-    <div className="container" style={{ padding: '20px 16px 64px', maxWidth: 1220 }}>
+    <div className="container" style={{ padding: '20px 16px 64px' }}>
       {/* Header Banner */}
       <div className="card" style={{ marginBottom: 18, background: 'linear-gradient(135deg, #e8f5e9 0%, #ffffff 100%)', borderColor: 'var(--green-border)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>

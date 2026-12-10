@@ -5,9 +5,11 @@ import { useAuth } from '../../context/AuthContext';
 import { useMasterData } from '../../context/MasterDataContext';
 import AiFarmingAdminSection from './AiFarmingAdminSection';
 import SellerAdminSection from './SellerAdminSection';
+import EquipmentRentalAdminSection from './EquipmentRentalAdminSection';
 
 const ADMIN_TABS = [
   { id: 'ANALYTICS', label: 'Analytics' },
+  { id: 'EQUIPMENT_RENTAL', label: 'Equipment Rental Management' },
   { id: 'AI_FARMING', label: 'AI Farming Admin' },
   { id: 'INPUT_SELLERS', label: 'Agri Input Sellers Admin' },
   { id: 'VERIFICATIONS', label: 'Verifications' },
@@ -187,6 +189,9 @@ export default function AdminDashboardPage() {
           </button>
         ))}
       </div>
+
+      {/* EQUIPMENT RENTAL MANAGEMENT */}
+      {tab === 'EQUIPMENT_RENTAL' && <EquipmentRentalAdminSection />}
 
       {/* ANALYTICS */}
       {tab === 'ANALYTICS' && analytics && (

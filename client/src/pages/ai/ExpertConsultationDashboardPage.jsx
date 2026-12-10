@@ -51,7 +51,7 @@ export default function ExpertConsultationDashboardPage() {
   };
 
   return (
-    <div className="container" style={{ padding: '24px 16px 64px', maxWidth: 1120 }}>
+    <div className="container" style={{ padding: '24px 16px 64px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
         <h1 style={{ margin: 0, fontSize: '1.55rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 10 }}>
           <Stethoscope size={26} color="#1b7f3b" />

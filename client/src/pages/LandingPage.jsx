@@ -282,8 +282,8 @@ export default function LandingPage() {
 
   return (
     <div style={{ paddingBottom: 48, background: '#f7faf7' }}>
-      {/* Main Container matching reference widescreen proportions */}
-      <div className="container" style={{ maxWidth: 1320, paddingTop: 14 }}>
+      {/* Main 3/4th Screen Container */}
+      <div className="container" style={{ paddingTop: 14 }}>
         {/* Compact Signed-in Quick Bar (keeps the hero front and center even when logged in) */}
         {user && (
           <div
@@ -319,8 +319,14 @@ export default function LandingPage() {
                   <Link to="/farmer/livestock-multi" className="btn btn-secondary" style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.84rem' }}>
                     <span>🐄 {lang === 'te' ? 'బహుళ పశువులు' : 'Multiple Livestock'}</span>
                   </Link>
+                  <Link to="/equipment-rental/list" className="btn btn-secondary" style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.84rem' }}>
+                    <span>🚜 {lang === 'te' ? 'యంత్రం అద్దెకు పెట్టండి' : 'List Equipment for Rent'}</span>
+                  </Link>
                 </>
               )}
+              <Link to="/equipment-rental" className="btn btn-outline" style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.84rem' }}>
+                <span>🚜 {lang === 'te' ? 'యంత్రాల అద్దె' : 'Rent Equipment'}</span>
+              </Link>
               <Link to={dashboardPath} className="btn btn-outline" style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.84rem' }}>
                 <LayoutDashboard size={15} />
                 <span>{lang === 'te' ? 'డాష్‌బోర్డ్' : 'Open Dashboard'}</span>
@@ -577,25 +583,44 @@ export default function LandingPage() {
                     {lang === 'te' ? 'ధృవీకరించిన విక్రేతలు' : 'Verified Sellers'}
                   </span>
                 </div>
-                <Link
-                  to="/agri-store?category=EQUIPMENT"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    background: '#ffffff',
-                    color: '#111827',
-                    fontWeight: 700,
-                    fontSize: '0.84rem',
-                    padding: '6px 14px',
-                    borderRadius: 999,
-                    border: '1px solid rgba(0,0,0,0.08)',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                  }}
-                >
-                  <span>{lang === 'te' ? 'డీల్స్ చూడండి' : 'Explore Deals'}</span>
-                  <ArrowRight size={14} />
-                </Link>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <Link
+                    to="/equipment-rental"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      background: '#15803d',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '0.82rem',
+                      padding: '6px 13px',
+                      borderRadius: 999,
+                      boxShadow: '0 2px 6px rgba(21,128,61,0.22)',
+                    }}
+                  >
+                    <span>{lang === 'te' ? 'యంత్రాలు అద్దెకు' : 'Rent Equipment'}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                  <Link
+                    to={user ? '/equipment-rental/list' : '/login'}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      background: '#ffffff',
+                      color: '#111827',
+                      fontWeight: 700,
+                      fontSize: '0.82rem',
+                      padding: '6px 13px',
+                      borderRadius: 999,
+                      border: '1px solid rgba(0,0,0,0.08)',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
+                    }}
+                  >
+                    <span>{lang === 'te' ? 'అద్దెకు పెట్టండి' : 'List Equipment'}</span>
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -945,16 +970,16 @@ export default function LandingPage() {
                 key={cat.category_id}
                 to={`/marketplace?categoryId=${cat.category_id}`}
                 className="card card-interactive"
-                style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 14, minHeight: 88 }}
               >
                 <img
                   src={cat.image_url}
                   alt={pick(cat.category_name_en, cat.category_name_te)}
-                  style={{ width: 58, height: 50, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
+                  style={{ width: 72, height: 62, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
                 />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>{pick(cat.category_name_en, cat.category_name_te)}</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontWeight: 800, fontSize: '1.02rem' }}>{pick(cat.category_name_en, cat.category_name_te)}</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {pick(cat.description_en, cat.description_te)}
                   </div>
                 </div>

@@ -33,7 +33,7 @@ export default function FarmerDashboardPage() {
   }, []);
 
   return (
-    <div className="container" style={{ padding: '14px 16px 28px', maxWidth: 1120 }}>
+    <div className="container" style={{ padding: '16px 16px 32px' }}>
       {/* Attractive Emerald Welcome Hero */}
       <div
         className="card"
@@ -227,6 +227,58 @@ export default function FarmerDashboardPage() {
               : lang === 'hi'
               ? 'प्रत्येक पशु के लिए अलग मूल्य और फोटो'
               : 'Separate price, breed & photos per animal'}
+          </div>
+        </Link>
+
+        <Link
+          to="/equipment-rental"
+          className="farmer-big-card"
+          style={{ background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)', borderColor: '#34d399' }}
+        >
+          <span style={{ fontSize: 28, lineHeight: 1 }}>🚜</span>
+          <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#065f46' }}>
+            {lang === 'te' ? 'యంత్రం అద్దెకు తీసుకోండి' : 'Rent Farm Equipment'}
+          </div>
+          <div style={{ fontSize: '0.8rem', color: '#047857' }}>
+            {lang === 'te'
+              ? 'ట్రాక్టర్లు, రోటవేటర్లు, హార్వెస్టర్లు & డ్రోన్లు'
+              : 'Book tractors, harvesters, drones & tools nearby'}
+          </div>
+        </Link>
+
+        <Link
+          to="/equipment-rental/list"
+          className="farmer-big-card"
+          style={{ background: 'linear-gradient(135deg, #fefce8 0%, #fef08a 100%)', borderColor: '#eab308' }}
+        >
+          <span style={{ fontSize: 28, lineHeight: 1 }}>🛠️</span>
+          <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#713f12' }}>
+            {lang === 'te' ? 'యంత్రాన్ని అద్దెకు పెట్టండి' : 'List Equipment for Rent'}
+          </div>
+          <div style={{ fontSize: '0.8rem', color: '#854d0e' }}>
+            {lang === 'te'
+              ? 'మీ వ్యవసాయ యంత్రాలతో అద్దె ఆదాయం పొందండి'
+              : 'Register machinery & earn daily/hourly income'}
+          </div>
+        </Link>
+
+        <Link to="/equipment-rental/owner" className="farmer-big-card">
+          <span style={{ fontSize: 26, lineHeight: 1 }}>📋</span>
+          <div style={{ fontSize: '1rem', fontWeight: 800 }}>
+            {lang === 'te' ? 'యజమాని అద్దె డాష్‌బోర్డ్' : 'Equipment Owner Portal'}
+          </div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            {lang === 'te' ? 'బుకింగ్‌లు, ఆదాయం & లభ్యత' : 'Manage requests, availability & earnings'}
+          </div>
+        </Link>
+
+        <Link to="/equipment-rental/my-bookings" className="farmer-big-card">
+          <CalendarClock size={26} color="#0284c7" />
+          <div style={{ fontSize: '1rem', fontWeight: 800 }}>
+            {lang === 'te' ? 'నా యంత్ర బుకింగ్‌లు' : 'My Equipment Rentals'}
+          </div>
+          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            {lang === 'te' ? 'అద్దె స్థితి, హ్యాండోవర్ & రేటింగ్' : 'Track bookings, handover & reviews'}
           </div>
         </Link>
       </div>

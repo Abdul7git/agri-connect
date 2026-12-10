@@ -8,7 +8,7 @@ export default function PageBackBar() {
   const navigate = useNavigate();
   const { lang, t } = useLanguage();
 
-  if (location.pathname === '/') {
+  if (location.pathname === '/' || location.pathname === '/login') {
     return null;
   }
 

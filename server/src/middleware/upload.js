@@ -88,4 +88,42 @@ const livestockVideoUpload = multer({
   },
 });
 
-module.exports = { cropImageUpload, livestockVideoUpload, verificationDocUpload, aiImageUpload, agriStoreUpload };
+const ALLOWED_EQUIPMENT_MIME = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/jpg',
+  'application/pdf',
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
+
+function createEquipmentStorage() {
+  const targetDir = path.join(env.uploads.dir, 'equipment');
+  if (!fs.existsSync(targetDir)) {
+    fs.mkdirSync(targetDir, { recursive: true });
+  }
+  return multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, targetDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+      const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.mp4', '.webm', '.mov'].includes(ext) ? ext : '.jpg';
+      cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${safeExt}`);
+    },
+  });
+}
+
+const equipmentUpload = multer({
+  storage: createEquipmentStorage(),
+  limits: { fileSize: 50 * 1024 * 1024, files: 16 },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_EQUIPMENT_MIME.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only JPEG, PNG, WEBP, PDF, or MP4/WEBM/MOV files are allowed for Equipment uploads.'));
+    }
+  },
+});
+
+module.exports = { cropImageUpload, livestockVideoUpload, verificationDocUpload, aiImageUpload, agriStoreUpload, equipmentUpload };

@@ -181,8 +181,8 @@ export default function MultipleLivestockPage() {
   };
 
   const handleAnimalTypeChange = (val) => {
+    const headUnit = String(units.find((u) => u.unit_code === 'HEAD')?.unit_id || units[0]?.unit_id || '');
     if (val === '__OTHER__') {
-      const headUnit = String(units.find((u) => u.unit_code === 'HEAD')?.unit_id || units[0]?.unit_id || '');
       updateCurrent({
         productId: '',
         isOtherProduct: true,
@@ -193,6 +193,27 @@ export default function MultipleLivestockPage() {
         unitId: headUnit,
         priceUnitId: headUnit,
       });
+      return;
+    }
+    if (val.startsWith('__PRESET__:')) {
+      const presetName = val.replace('__PRESET__:', '');
+      const isBull = /bull|ox/i.test(presetName);
+      updateCurrent({
+        productId: '',
+        isOtherProduct: true,
+        customProductName: presetName,
+        varietyId: '',
+        customVarietyText: '',
+        isOtherVariety: true,
+        animalGender: isBull ? 'MALE' : 'FEMALE',
+        purposeOfSale: isBull ? 'OTHER' : 'BREEDING',
+        unitId: headUnit,
+        priceUnitId: headUnit,
+      });
+      return;
+    }
+    if (!val) {
+      updateCurrent({ productId: '', isOtherProduct: false, customProductName: '', varietyId: '', customVarietyText: '' });
       return;
     }
     const prod = livestockProducts.find((p) => String(p.product_id) === String(val));
@@ -488,7 +509,7 @@ export default function MultipleLivestockPage() {
   });
 
   return (
-    <div className="container" style={{ maxWidth: 1020, padding: '18px 16px 56px' }}>
+    <div className="container" style={{ padding: '16px 16px 40px' }}>
       {/* Top Header */}
       <div
         style={{
@@ -584,7 +605,7 @@ export default function MultipleLivestockPage() {
           borderRadius: 16,
         }}
       >
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, maxWidth: 520, margin: '0 auto', alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 16, maxWidth: 720, margin: '0 auto', alignItems: 'center' }}>
           {stepsMeta.map((s, idx) => {
             const isActive = step === s.num;
             const isDone = step > s.num;
@@ -840,14 +861,23 @@ export default function MultipleLivestockPage() {
               </label>
               <select
                 className="input-control"
-                value={current.isOtherProduct ? '__OTHER__' : current.productId}
+                value={
+                  current.isOtherProduct
+                    ? current.customProductName === 'Ox / Bull' || current.customProductName === 'Calf (Heifer / Bull)'
+                      ? `__PRESET__:${current.customProductName}`
+                      : '__OTHER__'
+                    : current.productId
+                }
                 onChange={(e) => handleAnimalTypeChange(e.target.value)}
               >
+                <option value="">{lang === 'te' ? '-- జంతువు రకం ఎంచుకోండి --' : '-- Select Animal Type --'}</option>
                 {livestockProducts.map((p) => (
                   <option key={p.product_id} value={p.product_id}>
                     {getAnimalEmoji(p.product_code)} {pick(p.product_name_en, p.product_name_te)}
                   </option>
                 ))}
+                <option value="__PRESET__:Ox / Bull">🐂 {lang === 'te' ? 'ఎద్దు (Ox / Bull)' : 'Ox / Bull'}</option>
+                <option value="__PRESET__:Calf (Heifer / Bull)">🐮 {lang === 'te' ? 'దూడ (Calf)' : 'Calf (Heifer / Bull)'}</option>
                 <option value="__OTHER__">➕ {lang === 'te' ? 'ఇతర జంతువు' : 'Other Animal'}</option>
               </select>
               {current.isOtherProduct && (

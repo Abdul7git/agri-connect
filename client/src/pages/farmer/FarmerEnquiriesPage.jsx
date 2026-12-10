@@ -26,7 +26,7 @@ export default function FarmerEnquiriesPage() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 920, padding: '24px 16px 64px' }}>
+    <div className="container" style={{ padding: '24px 16px 64px' }}>
       <h1 style={{ margin: '0 0 18px', fontSize: '1.5rem', fontWeight: 800 }}>{t('farmer.buyerEnquiries')}</h1>
 
       {loading ? (
