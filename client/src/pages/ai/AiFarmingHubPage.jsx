@@ -36,7 +36,7 @@ const SOILS = [
 ];
 
 export default function AiFarmingHubPage() {
-  const { lang, pick } = useLanguage();
+  const { lang, pick, pickName } = useLanguage();
   const { user } = useAuth();
   const { products, varieties, districts } = useMasterData();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -218,7 +218,7 @@ export default function AiFarmingHubPage() {
         `నిపుణుల సమీక్ష: ${report.cropName || 'పంట'} (${report.reportType})`,
         `विशेषज्ञ समीक्षा: ${report.cropName || 'फसल'} (${report.reportType})`
       ),
-      issueDescription: `${visionSymptoms || 'Photo submitted for crop verification.'}\n\n[AI Status: ${report.analysisStatus}]`,
+      issueDescription: `${visionSymptoms || pick('Photo submitted for crop verification.', 'పంట పరిశీలన కోసం ఫోటో పంపబడింది.', 'फसल जांच के लिए फोटो भेजी गई है।')}\n\n[AI Status: ${report.analysisStatus}]`,
       priority: 'HIGH',
       relatedReportType: report.reportType,
       relatedReportId: String(report.reportId || ''),
@@ -480,7 +480,7 @@ export default function AiFarmingHubPage() {
                 <select className="input-control" value={visionProductId} onChange={(e) => setVisionProductId(e.target.value)}>
                   {products.map((p) => (
                     <option key={p.product_id} value={p.product_id}>
-                      {pick(p.product_name_en, p.product_name_te)}
+                      {pickName(p.product_name_en, p.product_name_te)}
                     </option>
                   ))}
                 </select>
@@ -561,7 +561,7 @@ export default function AiFarmingHubPage() {
                     <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--green-primary)' }}>{visionResult.diagnosis.name}</h3>
                     <div style={{ display: 'flex', gap: 8 }}>
                       {visionResult.confidenceScore !== null && (
-                        <span className="badge badge-green">Confidence: {Math.round(visionResult.confidenceScore * 100)}%</span>
+                        <span className="badge badge-green">{pick('Confidence', 'విశ్వాసం', 'विश्वास स्तर')}: {Math.round(visionResult.confidenceScore * 100)}%</span>
                       )}
                       {visionResult.diagnosis.severity && <span className="badge badge-amber">{visionResult.diagnosis.severity}</span>}
                     </div>
@@ -636,7 +636,7 @@ export default function AiFarmingHubPage() {
                 <label className="input-label">{pick('Crop Name', 'పంట పేరు', 'फसल का नाम')} *</label>
                 <select className="input-control" value={fertForm.productId} onChange={(e) => setFertForm({ ...fertForm, productId: e.target.value, varietyId: '' })}>
                   {products.map((p) => (
-                    <option key={p.product_id} value={p.product_id}>{pick(p.product_name_en, p.product_name_te)}</option>
+                    <option key={p.product_id} value={p.product_id}>{pickName(p.product_name_en, p.product_name_te)}</option>
                   ))}
                 </select>
               </div>
@@ -645,7 +645,7 @@ export default function AiFarmingHubPage() {
                 <select className="input-control" value={fertForm.varietyId} onChange={(e) => setFertForm({ ...fertForm, varietyId: e.target.value })}>
                   <option value="">{pick('-- General / Not Known --', '-- సాధారణ --', '-- सामान्य --')}</option>
                   {filteredVarieties.map((v) => (
-                    <option key={v.variety_id} value={v.variety_id}>{pick(v.variety_name_en, v.variety_name_te)}</option>
+                    <option key={v.variety_id} value={v.variety_id}>{pickName(v.variety_name_en, v.variety_name_te)}</option>
                   ))}
                 </select>
               </div>
@@ -668,10 +668,10 @@ export default function AiFarmingHubPage() {
               <div className="input-group">
                 <label className="input-label">{pick('Irrigation Method', 'నీటిపారుదల పద్ధతి', 'सिंचाई विधि')}</label>
                 <select className="input-control" value={fertForm.irrigationMethod} onChange={(e) => setFertForm({ ...fertForm, irrigationMethod: e.target.value })}>
-                  <option value="CANAL">Canal</option>
-                  <option value="DRIP">Drip Irrigation</option>
-                  <option value="BOREWELL">Borewell</option>
-                  <option value="RAINFED">Rainfed</option>
+                  <option value="CANAL">{pick('Canal', 'కాలువ', 'नहर')}</option>
+                  <option value="DRIP">{pick('Drip Irrigation', 'డ్రిప్ నీటిపారుదల', 'ड्रिप सिंचाई')}</option>
+                  <option value="BOREWELL">{pick('Borewell', 'బోరుబావి', 'बोरवेल')}</option>
+                  <option value="RAINFED">{pick('Rainfed', 'వర్షాధారం', 'वर्षा आधारित')}</option>
                 </select>
               </div>
             </div>
@@ -680,25 +680,34 @@ export default function AiFarmingHubPage() {
               <div className="input-group">
                 <label className="input-label">{pick('Soil Test N (Optional)', 'మట్టి పరీక్ష N', 'मृदा N स्तर')}</label>
                 <select className="input-control" value={fertForm.soilTestN} onChange={(e) => setFertForm({ ...fertForm, soilTestN: e.target.value })}>
-                  <option value="">Not Tested</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option>
+                  <option value="">{pick('Not Tested', 'పరీక్షించలేదు', 'परीक्षण नहीं हुआ')}</option>
+                  <option value="LOW">{pick('Low', 'తక్కువ', 'कम')}</option>
+                  <option value="MEDIUM">{pick('Medium', 'మధ్యస్థం', 'मध्यम')}</option>
+                  <option value="HIGH">{pick('High', 'ఎక్కువ', 'अधिक')}</option>
                 </select>
               </div>
               <div className="input-group">
                 <label className="input-label">{pick('Soil Test P (Optional)', 'మట్టి పరీక్ష P', 'मृदा P स्तर')}</label>
                 <select className="input-control" value={fertForm.soilTestP} onChange={(e) => setFertForm({ ...fertForm, soilTestP: e.target.value })}>
-                  <option value="">Not Tested</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option>
+                  <option value="">{pick('Not Tested', 'పరీక్షించలేదు', 'परीक्षण नहीं हुआ')}</option>
+                  <option value="LOW">{pick('Low', 'తక్కువ', 'कम')}</option>
+                  <option value="MEDIUM">{pick('Medium', 'మధ్యస్థం', 'मध्यम')}</option>
+                  <option value="HIGH">{pick('High', 'ఎక్కువ', 'अधिक')}</option>
                 </select>
               </div>
               <div className="input-group">
                 <label className="input-label">{pick('Soil Test K (Optional)', 'మట్టి పరీక్ష K', 'मृदा K स्तर')}</label>
                 <select className="input-control" value={fertForm.soilTestK} onChange={(e) => setFertForm({ ...fertForm, soilTestK: e.target.value })}>
-                  <option value="">Not Tested</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option>
+                  <option value="">{pick('Not Tested', 'పరీక్షించలేదు', 'परीक्षण नहीं हुआ')}</option>
+                  <option value="LOW">{pick('Low', 'తక్కువ', 'कम')}</option>
+                  <option value="MEDIUM">{pick('Medium', 'మధ్యస్థం', 'मध्यम')}</option>
+                  <option value="HIGH">{pick('High', 'ఎక్కువ', 'अधिक')}</option>
                 </select>
               </div>
               <div className="input-group">
                 <label className="input-label">{pick('District', 'జిల్లా', 'जिला')}</label>
                 <select className="input-control" value={fertForm.districtId} onChange={(e) => setFertForm({ ...fertForm, districtId: e.target.value })}>
-                  {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>)}
+                  {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te)}</option>)}
                 </select>
               </div>
             </div>
@@ -712,7 +721,7 @@ export default function AiFarmingHubPage() {
             <div style={{ marginTop: 20, borderTop: '2px solid var(--border-subtle)', paddingTop: 18 }}>
               <div className="card" style={{ background: 'var(--bg-mint)', borderColor: 'var(--green-border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <h3 style={{ margin: 0 }}>{fertResult.cropName} — {fertResult.cultivationAreaAcres} Acres</h3>
+                  <h3 style={{ margin: 0 }}>{pickName(fertResult.cropName, fertResult.cropName)} — {fertResult.cultivationAreaAcres} {pick('Acres', 'ఎకరాలు', 'एकड़')}</h3>
                   <span className="badge badge-green">{fertResult.sourceInstitution}</span>
                 </div>
                 <p style={{ marginTop: 10 }}>{fertResult.nutrientGuidance}</p>
@@ -721,9 +730,9 @@ export default function AiFarmingHubPage() {
                   <div className="card" style={{ background: '#fff', marginBottom: 12 }}>
                     <strong>{pick('Verified Nutrient Schedule (Active Nutrients)', 'సిఫార్సు చేసిన పోషకాల మొత్తం', 'प्रमाणित पोषक तत्व मात्रा')}</strong>
                     <div className="grid-3" style={{ marginTop: 10 }}>
-                      <div>Nitrogen (N): <strong>{fertResult.dosageSchedule.totalActiveKg.N} kg</strong> ({fertResult.dosageSchedule.perAcreActiveKg.N} kg/acre)</div>
-                      <div>Phosphorus (P₂O₅): <strong>{fertResult.dosageSchedule.totalActiveKg.P2O5} kg</strong> ({fertResult.dosageSchedule.perAcreActiveKg.P2O5} kg/acre)</div>
-                      <div>Potash (K₂O): <strong>{fertResult.dosageSchedule.totalActiveKg.K2O} kg</strong> ({fertResult.dosageSchedule.perAcreActiveKg.K2O} kg/acre)</div>
+                      <div>{pick('Nitrogen (N)', 'నత్రజని (N)', 'नाइट्रोजन (N)')}: <strong>{fertResult.dosageSchedule.totalActiveKg.N} {pick('kg', 'కిలోలు', 'किग्रा')}</strong> ({fertResult.dosageSchedule.perAcreActiveKg.N} {pick('kg/acre', 'కిలోలు/ఎకరం', 'किग्रा/एकड़')})</div>
+                      <div>{pick('Phosphorus (P₂O₅)', 'భాస్వరం (P₂O₅)', 'फॉस्फोरस (P₂O₅)')}: <strong>{fertResult.dosageSchedule.totalActiveKg.P2O5} {pick('kg', 'కిలోలు', 'किग्रा')}</strong> ({fertResult.dosageSchedule.perAcreActiveKg.P2O5} {pick('kg/acre', 'కిలోలు/ఎకరం', 'किग्रा/एकड़')})</div>
+                      <div>{pick('Potash (K₂O)', 'పొటాష్ (K₂O)', 'पोटाश (K₂O)')}: <strong>{fertResult.dosageSchedule.totalActiveKg.K2O} {pick('kg', 'కిలోలు', 'किग्रा')}</strong> ({fertResult.dosageSchedule.perAcreActiveKg.K2O} {pick('kg/acre', 'కిలోలు/ఎకరం', 'किग्रा/एकड़')})</div>
                     </div>
                     {fertResult.dosageSchedule.splits?.length > 0 && (
                       <div style={{ marginTop: 8, fontSize: '0.9rem' }}>
@@ -754,7 +763,7 @@ export default function AiFarmingHubPage() {
             </h2>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <select className="input-control" style={{ width: 'auto' }} value={weatherDistrictId} onChange={(e) => { setWeatherDistrictId(e.target.value); loadWeather(null, null, e.target.value); }}>
-                {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>)}
+                {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te)}</option>)}
               </select>
               <button
                 type="button"
@@ -828,7 +837,10 @@ export default function AiFarmingHubPage() {
                       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
                           <tr style={{ borderBottom: '2px solid var(--border-subtle)', textAlign: 'left' }}>
-                            <th style={{ padding: 8 }}>Date</th><th style={{ padding: 8 }}>Max / Min °C</th><th style={{ padding: 8 }}>Rain (mm)</th><th style={{ padding: 8 }}>Wind (km/h)</th>
+                            <th style={{ padding: 8 }}>{pick('Date', 'తేదీ', 'तारीख')}</th>
+                            <th style={{ padding: 8 }}>{pick('Max / Min °C', 'గరిష్ట / కనిష్ట °C', 'अधिकतम / न्यूनतम °C')}</th>
+                            <th style={{ padding: 8 }}>{pick('Rain (mm)', 'వర్షం (మి.మీ)', 'वर्षा (मिमी)')}</th>
+                            <th style={{ padding: 8 }}>{pick('Wind (km/h)', 'గాలి (కి.మీ/గం)', 'हवा (किमी/घं)')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -878,7 +890,7 @@ export default function AiFarmingHubPage() {
             </button>
             <select className="input-control" style={{ width: 'auto' }} value={chatProductId} onChange={(e) => setChatProductId(e.target.value)}>
               <option value="">{pick('All Crops', 'అన్ని పంటలు', 'सभी फसलें')}</option>
-              {products.map((p) => <option key={p.product_id} value={p.product_id}>{pick(p.product_name_en, p.product_name_te)}</option>)}
+              {products.map((p) => <option key={p.product_id} value={p.product_id}>{pickName(p.product_name_en, p.product_name_te)}</option>)}
             </select>
           </div>
 
@@ -961,7 +973,7 @@ export default function AiFarmingHubPage() {
                 <div className="input-group">
                   <label className="input-label">{pick('Crop', 'పంట', 'फसल')}</label>
                   <select className="input-control" value={consultForm.productId} onChange={(e) => setConsultForm({ ...consultForm, productId: e.target.value })}>
-                    {products.map((p) => <option key={p.product_id} value={p.product_id}>{pick(p.product_name_en, p.product_name_te)}</option>)}
+                    {products.map((p) => <option key={p.product_id} value={p.product_id}>{pickName(p.product_name_en, p.product_name_te)}</option>)}
                   </select>
                 </div>
                 <div className="input-group">
@@ -998,15 +1010,15 @@ export default function AiFarmingHubPage() {
                   <p style={{ margin: '6px 0', fontSize: '0.92rem' }}>{c.issue_description}</p>
                   {c.expert_name && (
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      Expert: {c.expert_name} ({c.expert_qualification})
+                      {pick('Expert', 'నిపుణుడు', 'विशेषज्ञ')}: {c.expert_name} ({c.expert_qualification})
                     </div>
                   )}
                   {c.responses?.map((r) => (
                     <div key={r.response_id} style={{ marginTop: 10, padding: 10, background: '#f0fdf4', borderRadius: 8, border: '1px solid #86efac' }}>
                       <strong><CheckCircle2 size={15} style={{ verticalAlign: 'middle' }} /> {r.responder_name}:</strong>
-                      {r.verified_diagnosis && <div><strong>Diagnosis:</strong> {r.verified_diagnosis}</div>}
-                      <div><strong>Treatment Advice:</strong> {r.treatment_recommendation}</div>
-                      {r.preventive_advice && <div><strong>Prevention:</strong> {r.preventive_advice}</div>}
+                      {r.verified_diagnosis && <div><strong>{pick('Diagnosis', 'నిర్ధారణ', 'निदान')}:</strong> {r.verified_diagnosis}</div>}
+                      <div><strong>{pick('Treatment Advice', 'చికిత్స సలహా', 'उपचार सलाह')}:</strong> {r.treatment_recommendation}</div>
+                      {r.preventive_advice && <div><strong>{pick('Prevention', 'నివారణ', 'रोकथाम')}:</strong> {r.preventive_advice}</div>}
                     </div>
                   ))}
                 </div>
@@ -1029,7 +1041,7 @@ export default function AiFarmingHubPage() {
                 {reports.diseaseReports?.map((r) => (
                   <div key={r.report_id} className="card" style={{ marginBottom: 8, padding: 12 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                      <strong>#{r.report_id} • {pick(r.product_name_en, r.product_name_te) || 'Crop'} — {r.disease_name_en || r.analysis_status}</strong>
+                      <strong>#{r.report_id} • {pickName(r.product_name_en, r.product_name_te) || pick('Crop', 'పంట', 'फसल')} — {r.disease_name_en || r.analysis_status}</strong>
                       <span className="badge badge-amber">{r.created_at}</span>
                     </div>
                     <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>{r.symptoms_text}</div>
@@ -1040,7 +1052,7 @@ export default function AiFarmingHubPage() {
                 <h3>{pick('Pest Scans', 'పురుగుల పరీక్షలు', 'कीट जांच')} ({reports.pestReports?.length || 0})</h3>
                 {reports.pestReports?.map((r) => (
                   <div key={r.pest_report_id} className="card" style={{ marginBottom: 8, padding: 12 }}>
-                    <strong>#{r.pest_report_id} • {pick(r.product_name_en, r.product_name_te) || 'Crop'} — {r.pest_name_en || r.analysis_status}</strong>
+                    <strong>#{r.pest_report_id} • {pickName(r.product_name_en, r.product_name_te) || pick('Crop', 'పంట', 'फसल')} — {r.pest_name_en || r.analysis_status}</strong>
                   </div>
                 ))}
               </div>
@@ -1048,7 +1060,7 @@ export default function AiFarmingHubPage() {
                 <h3>{pick('Fertilizer Advisories', 'ఎరువుల సలహాలు', 'उर्वरक सलाह')} ({reports.fertilizerAdvisories?.length || 0})</h3>
                 {reports.fertilizerAdvisories?.map((f) => (
                   <div key={f.advisory_id} className="card" style={{ marginBottom: 8, padding: 12 }}>
-                    <strong>#{f.advisory_id} • {pick(f.product_name_en, f.product_name_te)} ({f.cultivation_area_acres} ac, {f.crop_stage})</strong>
+                    <strong>#{f.advisory_id} • {pickName(f.product_name_en, f.product_name_te)} ({f.cultivation_area_acres} {pick('ac', 'ఎకరాలు', 'एकड़')}, {f.crop_stage})</strong>
                     <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{f.source_institution}</div>
                   </div>
                 ))}

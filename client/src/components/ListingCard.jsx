@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useMasterData } from '../context/MasterDataContext';
 
 export default function ListingCard({ listing }) {
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { products } = useMasterData();
   const prodInfo = products.find((p) => Number(p.product_id) === Number(listing.product_id));
 
@@ -24,7 +24,7 @@ export default function ListingCard({ listing }) {
       <div style={{ position: 'relative', height: 175, background: '#f0f9f1' }}>
         <img
           src={listing.primary_image_url || listing.default_product_image || '/crops/prod-paddy.svg'}
-          alt={pick(listing.product_name_en, listing.product_name_te)}
+          alt={pickName(listing.product_name_en, listing.product_name_te)}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
         <div style={{ position: 'absolute', top: 10, left: 10 }}>{statusBadge()}</div>
@@ -41,12 +41,12 @@ export default function ListingCard({ listing }) {
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-            {pick(listing.product_name_en, listing.product_name_te)}
+            {pickName(listing.product_name_en, listing.product_name_te)}
           </h3>
           {(listing.variety_name_en || listing.custom_variety_text) && (
             <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
               {listing.variety_name_en
-                ? pick(listing.variety_name_en, listing.variety_name_te)
+                ? pickName(listing.variety_name_en, listing.variety_name_te)
                 : listing.custom_variety_text}
             </div>
           )}
@@ -57,17 +57,17 @@ export default function ListingCard({ listing }) {
             ₹{Number(listing.expected_price).toLocaleString('en-IN')}
           </span>
           <span style={{ fontSize: '0.88rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-            / {pick(listing.price_unit_name_en, listing.price_unit_name_te)}
+            / {pickName(listing.price_unit_name_en, listing.price_unit_name_te)}
           </span>
           {Boolean(listing.price_negotiable) && (
             <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-              {lang === 'te' ? 'చర్చించవచ్చు' : 'Negotiable'}
+              {pick('Negotiable', 'చర్చించవచ్చు', 'भाव तय करने योग्य')}
             </span>
           )}
         </div>
         {prodInfo?.market_price_min && (
           <div style={{ fontSize: '0.8rem', color: 'var(--earth-amber)', fontWeight: 700 }}>
-            📊 {lang === 'te' ? 'మార్కెట్ ధర:' : 'Market Price:'} ₹{Number(prodInfo.market_price_min).toLocaleString('en-IN')}–₹{Number(prodInfo.market_price_max).toLocaleString('en-IN')}
+            📊 {pick('Market Price:', 'మార్కెట్ ధర:', 'बाज़ार भाव:')} ₹{Number(prodInfo.market_price_min).toLocaleString('en-IN')}–₹{Number(prodInfo.market_price_max).toLocaleString('en-IN')}
           </div>
         )}
 
@@ -81,49 +81,49 @@ export default function ListingCard({ listing }) {
               )}
               {listing.animal_age != null && (
                 <span className="badge badge-gray" style={{ fontSize: '0.74rem' }}>
-                  {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? (lang === 'te' ? 'నెలలు' : 'mo') : (lang === 'te' ? 'సం॥' : 'yrs')}
+                  {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? pick('mo', 'నెలలు', 'माह') : pick('yrs', 'సం॥', 'वर्ष')}
                 </span>
               )}
               {listing.animal_gender && (
                 <span className="badge badge-gray" style={{ fontSize: '0.74rem' }}>
-                  {listing.animal_gender === 'MALE' ? (lang === 'te' ? 'మగ' : 'Male') : (lang === 'te' ? 'ఆడ' : 'Female')}
+                  {listing.animal_gender === 'MALE' ? pick('Male', 'మగ', 'नर') : pick('Female', 'ఆడ', 'मादा')}
                 </span>
               )}
               {listing.milk_capacity_liters != null && (
                 <span className="badge badge-blue" style={{ fontSize: '0.75rem' }}>
-                  🥛 {listing.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}
+                  🥛 {listing.milk_capacity_liters} {pick('L/day', 'లీ/రోజు', 'ली/दिन')}
                 </span>
               )}
               {listing.pregnancy_months != null && (
                 <span className="badge badge-amber" style={{ fontSize: '0.75rem' }}>
-                  🤰 {listing.pregnancy_months} {lang === 'te' ? 'నెలల చూడి' : 'mo pregnant'}
+                  🤰 {listing.pregnancy_months} {pick('mo pregnant', 'నెలల చూడి', 'माह गाभिन')}
                 </span>
               )}
               {listing.calving_number != null && (
                 <span className="badge badge-green" style={{ fontSize: '0.75rem' }}>
-                  🐄 {lang === 'te' ? `${listing.calving_number}వ ఈత` : `Calving #${listing.calving_number}`}
+                  🐄 {pick(`Calving #${listing.calving_number}`, `${listing.calving_number}వ ఈత`, `${listing.calving_number}वाँ ब्यात`)}
                 </span>
               )}
             </div>
           )}
           <div>
             <Package size={15} style={{ verticalAlign: 'middle', marginRight: 6, color: 'var(--green-primary)' }} />
-            <strong>{listing.available_quantity}</strong> {pick(listing.unit_name_en, listing.unit_name_te)} •{' '}
-            {pick(listing.grade_name_en, listing.grade_name_te)}
+            <strong>{listing.available_quantity}</strong> {pickName(listing.unit_name_en, listing.unit_name_te)} •{' '}
+            {pickName(listing.grade_name_en, listing.grade_name_te)}
           </div>
           <div>
             <MapPin size={15} style={{ verticalAlign: 'middle', marginRight: 6, color: 'var(--earth-amber)' }} />
-            {pick(listing.village_name_en, listing.village_name_te)}, {pick(listing.mandal_name_en, listing.mandal_name_te)},{' '}
-            {pick(listing.district_name_en, listing.district_name_te)}
+            {pickName(listing.village_name_en, listing.village_name_te)}, {pickName(listing.mandal_name_en, listing.mandal_name_te)},{' '}
+            {pickName(listing.district_name_en, listing.district_name_te)}
             {listing.distance_km !== null && listing.distance_km !== undefined && (
               <span style={{ color: 'var(--green-primary)', fontWeight: 700 }}>
-                {' '}({listing.distance_km} {lang === 'te' ? 'కి.మీ' : 'km'})
+                {' '}({listing.distance_km} {pick('km', 'కి.మీ', 'किमी')})
               </span>
             )}
           </div>
           <div>
             <Calendar size={15} style={{ verticalAlign: 'middle', marginRight: 6, color: 'var(--sky-blue)' }} />
-            {lang === 'te' ? 'కోత తేదీ:' : 'Harvest:'} {listing.expected_harvest_date}
+            {pick('Harvest:', 'కోత తేదీ:', 'कटाई तिथि:')} {listing.expected_harvest_date}
           </div>
         </div>
       </div>

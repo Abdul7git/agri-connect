@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import en from '../i18n/en.json';
 import te from '../i18n/te.json';
 import hi from '../i18n/hi.json';
+import masterHi from '../i18n/master_hi.json';
 import { apiRequest, getToken } from '../utils/api';
 
 const LanguageContext = createContext();
@@ -61,8 +62,14 @@ export function LanguageProvider({ children }) {
     return teText || enText;
   };
 
+  const pickName = (enText, teText, hiText = null) => {
+    if (lang === 'hi') return hiText || (enText && masterHi[enText]) || enText || teText || '';
+    if (lang === 'en') return enText || teText || '';
+    return teText || enText || '';
+  };
+
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t, pick }}>
+    <LanguageContext.Provider value={{ lang, setLang, t, pick, pickName }}>
       {children}
     </LanguageContext.Provider>
   );

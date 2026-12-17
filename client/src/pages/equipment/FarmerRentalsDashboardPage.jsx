@@ -5,17 +5,17 @@ import { useLanguage } from '../../context/LanguageContext';
 import { apiRequest } from '../../utils/api';
 
 const FILTER_TABS = [
-  { id: 'ALL', label: 'All Rentals' },
-  { id: 'REQUESTED', label: 'Requested' },
-  { id: 'ACCEPTED', label: 'Accepted' },
-  { id: 'CONFIRMED', label: 'Confirmed' },
-  { id: 'IN_PROGRESS', label: 'Active' },
-  { id: 'COMPLETED', label: 'Completed' },
-  { id: 'CANCELLED', label: 'Cancelled / Closed' },
+  { id: 'ALL', en: 'All Rentals', te: 'అన్ని అద్దెలు', hi: 'सभी किराए' },
+  { id: 'REQUESTED', en: 'Requested', te: 'అభ్యర్థించినవి', hi: 'अनुरोधित' },
+  { id: 'ACCEPTED', en: 'Accepted', te: 'ఆమోదించినవి', hi: 'स्वीकृत' },
+  { id: 'CONFIRMED', en: 'Confirmed', te: 'నిర్ధారించినవి', hi: 'पुष्ट' },
+  { id: 'IN_PROGRESS', en: 'Active', te: 'ప్రగతిలో ఉన్నవి', hi: 'चालू' },
+  { id: 'COMPLETED', en: 'Completed', te: 'పూర్తయినవి', hi: 'पूर्ण' },
+  { id: 'CANCELLED', en: 'Cancelled / Closed', te: 'రద్దు / ముగిసినవి', hi: 'रद्द / बंद' },
 ];
 
 export default function FarmerRentalsDashboardPage() {
-  const { lang } = useLanguage();
+  const { pick } = useLanguage();
   const [data, setData] = useState(null);
   const [filter, setFilter] = useState('ALL');
   const [reviewModal, setReviewModal] = useState(null); // booking object
@@ -41,7 +41,13 @@ export default function FarmerRentalsDashboardPage() {
         method: 'PATCH',
         body: { action, ...extra },
       });
-      setMsg(`Booking updated (${action.replace('_', ' ').toLowerCase()})`);
+      setMsg(
+        pick(
+          `Booking updated (${action.replace('_', ' ').toLowerCase()})`,
+          'బుకింగ్ నవీకరించబడింది',
+          'बुकिंग अपडेट की गई'
+        )
+      );
       load();
     } catch (e) {
       setErr(e.message);
@@ -56,7 +62,7 @@ export default function FarmerRentalsDashboardPage() {
         method: 'POST',
         body: ratingForm,
       });
-      setMsg('Rating & review submitted!');
+      setMsg(pick('Rating & review submitted!', 'రేటింగ్ & సమీక్ష సమర్పించబడింది!', 'रेटिंग और समीक्षा सबमिट की गई!'));
       setReviewModal(null);
       load();
     } catch (e2) {
@@ -64,7 +70,7 @@ export default function FarmerRentalsDashboardPage() {
     }
   };
 
-  if (!data) return <div className="container" style={{ padding: 32 }}>Loading your machinery bookings...</div>;
+  if (!data) return <div className="container" style={{ padding: 32 }}>{pick('Loading your machinery bookings...', 'మీ యంత్ర బుకింగ్‌లు లోడ్ అవుతున్నాయి...', 'आपकी यंत्र बुकिंग लोड हो रही हैं...')}</div>;
 
   const { kpis, bookings } = data;
   const visible = bookings.filter((b) => {
@@ -79,14 +85,18 @@ export default function FarmerRentalsDashboardPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <h1 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 900 }}>
-              📅 {lang === 'te' ? 'నా యంత్ర అద్దె బుకింగ్‌లు' : 'Farmer Rental Bookings Dashboard'}
+              📅 {pick('Farmer Rental Bookings Dashboard', 'నా యంత్ర అద్దె బుకింగ్‌లు', 'किसान किराया बुकिंग डैशबोर्ड')}
             </h1>
             <div style={{ opacity: 0.9, fontSize: '0.92rem', marginTop: 4 }}>
-              Track requests, confirm handover & return, contact owners, and rate completed rentals
+              {pick(
+                'Track requests, confirm handover & return, contact owners, and rate completed rentals',
+                'అభ్యర్థనలను ట్రాక్ చేయండి, అప్పగింత & తిరిగి ఇవ్వడం నిర్ధారించండి, యజమానులను సంప్రదించండి మరియు రేటింగ్ ఇవ్వండి',
+                'अनुरोध ट्रैक करें, हैंडओवर और वापसी की पुष्टि करें, मालिकों से संपर्क करें और पूर्ण किराए को रेट करें'
+              )}
             </div>
           </div>
           <Link to="/equipment-rental" className="btn" style={{ background: '#ffffff', color: '#14532d', fontWeight: 800 }}>
-            <Tractor size={17} /> Browse Equipment
+            <Tractor size={17} /> {pick('Browse Equipment', 'యంత్రాలను చూడండి', 'यंत्र देखें')}
           </Link>
         </div>
       </div>
@@ -97,10 +107,10 @@ export default function FarmerRentalsDashboardPage() {
       {/* Summary Counts */}
       <div className="grid-4" style={{ gap: 10, marginBottom: 16 }}>
         {[
-          { label: 'Requested', val: kpis.requested, color: '#d97706' },
-          { label: 'Accepted', val: kpis.accepted, color: '#1d4ed8' },
-          { label: 'Confirmed & Active', val: kpis.confirmed + kpis.active, color: '#15803d' },
-          { label: 'Completed', val: kpis.completed, color: '#065f46' },
+          { label: pick('Requested', 'అభ్యర్థించినవి', 'अनुरोधित'), val: kpis.requested, color: '#d97706' },
+          { label: pick('Accepted', 'ఆమోదించినవి', 'स्वीकृत'), val: kpis.accepted, color: '#1d4ed8' },
+          { label: pick('Confirmed & Active', 'నిర్ధారించిన & క్రియాశీల', 'पुष्ट और सक्रिय'), val: kpis.confirmed + kpis.active, color: '#15803d' },
+          { label: pick('Completed', 'పూర్తయినవి', 'पूर्ण'), val: kpis.completed, color: '#065f46' },
         ].map((k) => (
           <div key={k.label} className="card" style={{ padding: '12px 16px' }}>
             <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{k.label}</div>
@@ -113,7 +123,7 @@ export default function FarmerRentalsDashboardPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
         {FILTER_TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setFilter(t.id)} className={`btn ${filter === t.id ? 'btn-primary' : 'btn-outline'}`} style={{ minHeight: 36, padding: '6px 14px', fontSize: '0.84rem' }}>
-            {t.label}
+            {pick(t.en, t.te, t.hi)}
           </button>
         ))}
       </div>
@@ -122,8 +132,8 @@ export default function FarmerRentalsDashboardPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {visible.length === 0 ? (
           <div className="card" style={{ textAlign: 'center', padding: 32 }}>
-            <p style={{ margin: '0 0 12px', color: 'var(--text-secondary)' }}>No bookings in this status.</p>
-            <Link to="/equipment-rental" className="btn btn-primary">Explore Farm Equipment</Link>
+            <p style={{ margin: '0 0 12px', color: 'var(--text-secondary)' }}>{pick('No bookings in this status.', 'ఈ స్థితిలో బుకింగ్‌లు లేవు.', 'इस स्थिति में कोई बुकिंग नहीं है।')}</p>
+            <Link to="/equipment-rental" className="btn btn-primary">{pick('Explore Farm Equipment', 'వ్యవసాయ యంత్రాలను చూడండి', 'कृषि यंत्र खोजें')}</Link>
           </div>
         ) : (
           visible.map((b) => (
@@ -146,14 +156,14 @@ export default function FarmerRentalsDashboardPage() {
                       {b.equipment_name} ({b.brand} {b.model})
                     </Link>
                     <div style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-                      Owner: <strong>{b.owner_name}</strong> • Date: <strong>{b.rental_date}</strong> ({b.start_time}–{b.end_time}, {b.duration_value} {b.duration_unit})
+                      {pick('Owner', 'యజమాని', 'मालिक')}: <strong>{b.owner_name}</strong> • {pick('Date', 'తేదీ', 'तारीख')}: <strong>{b.rental_date}</strong> ({b.start_time}–{b.end_time}, {b.duration_value} {b.duration_unit})
                     </div>
                     <div style={{ fontSize: '0.88rem', marginTop: 4 }}>
-                      Rental Charges: <strong>₹{Number(b.total_rental_charges).toLocaleString()}</strong> • Refundable Security Deposit: <strong>₹{Number(b.security_deposit_amount).toLocaleString()}</strong>
+                      {pick('Rental Charges', 'అద్దె ఛార్జీలు', 'किराया शुल्क')}: <strong>₹{Number(b.total_rental_charges).toLocaleString()}</strong> • {pick('Refundable Security Deposit', 'తిరిగి ఇచ్చే డిపాజిట్', 'वापसी योग्य सुरक्षा जमा')}: <strong>₹{Number(b.security_deposit_amount).toLocaleString()}</strong>
                     </div>
                     {b.my_rating && (
                       <div style={{ marginTop: 6, color: '#b45309', fontWeight: 700, fontSize: '0.86rem' }}>
-                        Your Review: ★ {b.my_rating}/5 — "{b.my_review_text}"
+                        {pick('Your Review', 'మీ సమీక్ష', 'आपकी समीक्षा')}: ★ {b.my_rating}/5 — "{b.my_review_text}"
                       </div>
                     )}
                   </div>
@@ -163,28 +173,28 @@ export default function FarmerRentalsDashboardPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 205 }}>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <a href={`tel:${b.owner_mobile}`} className="btn btn-outline" style={{ flex: 1, minHeight: 36, fontSize: '0.82rem' }}>
-                      <PhoneCall size={14} /> Call
+                      <PhoneCall size={14} /> {pick('Call', 'కాల్', 'कॉल')}
                     </a>
                     <a href={`https://wa.me/91${b.owner_mobile}`} target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ flex: 1, minHeight: 36, fontSize: '0.82rem' }}>
-                      <MessageCircle size={14} /> WhatsApp
+                      <MessageCircle size={14} /> {pick('WhatsApp', 'వాట్సాప్', 'व्हाट्सएप')}
                     </a>
                   </div>
 
                   {b.booking_status === 'ACCEPTED' && (
                     <button type="button" onClick={() => runAction(b.booking_id, 'CONFIRM_BOOKING')} className="btn btn-primary" style={{ minHeight: 36, fontSize: '0.84rem' }}>
-                      Confirm Booking
+                      {pick('Confirm Booking', 'బుకింగ్ నిర్ధారించండి', 'बुकिंग की पुष्टि करें')}
                     </button>
                   )}
 
                   {b.booking_status === 'CONFIRMED' && (
                     <button type="button" onClick={() => runAction(b.booking_id, 'CONFIRM_HANDOVER')} className="btn btn-primary" style={{ minHeight: 36, fontSize: '0.84rem' }}>
-                      Confirm Equipment Handover
+                      {pick('Confirm Equipment Handover', 'యంత్ర అప్పగింతను నిర్ధారించండి', 'यंत्र प्राप्ति की पुष्टि करें')}
                     </button>
                   )}
 
                   {b.booking_status === 'IN_PROGRESS' && (
                     <button type="button" onClick={() => runAction(b.booking_id, 'CONFIRM_RETURN')} className="btn btn-primary" style={{ minHeight: 36, fontSize: '0.84rem' }}>
-                      Confirm Return & Complete
+                      {pick('Confirm Return & Complete', 'తిరిగి ఇవ్వడం నిర్ధారించండి', 'वापसी की पुष्टि करें व पूर्ण करें')}
                     </button>
                   )}
 
@@ -195,7 +205,7 @@ export default function FarmerRentalsDashboardPage() {
                       className="btn btn-outline"
                       style={{ minHeight: 34, fontSize: '0.82rem', color: '#dc2626' }}
                     >
-                      Cancel Booking
+                      {pick('Cancel Booking', 'బుకింగ్ రద్దు చేయండి', 'बुकिंग रद्द करें')}
                     </button>
                   )}
 
@@ -206,7 +216,7 @@ export default function FarmerRentalsDashboardPage() {
                       className="btn btn-outline"
                       style={{ minHeight: 34, fontSize: '0.82rem', color: '#b45309' }}
                     >
-                      <AlertTriangle size={14} /> Report Dispute
+                      <AlertTriangle size={14} /> {pick('Report Dispute', 'సమస్యను నివేదించండి', 'विवाद दर्ज करें')}
                     </button>
                   )}
 
@@ -217,7 +227,7 @@ export default function FarmerRentalsDashboardPage() {
                       className="btn btn-primary"
                       style={{ minHeight: 36, fontSize: '0.84rem' }}
                     >
-                      <Star size={14} /> Rate & Review
+                      <Star size={14} /> {pick('Rate & Review', 'రేటింగ్ & సమీక్ష ఇవ్వండి', 'रेटिंग और समीक्षा दें')}
                     </button>
                   )}
                 </div>
@@ -231,26 +241,26 @@ export default function FarmerRentalsDashboardPage() {
       {reviewModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <form onSubmit={handleSubmitReview} className="card" style={{ maxWidth: 460, width: '100%' }}>
-            <h3 style={{ marginTop: 0 }}>Rate & Review – {reviewModal.equipment_name}</h3>
+            <h3 style={{ marginTop: 0 }}>{pick('Rate & Review', 'రేటింగ్ & సమీక్ష', 'रेटिंग और समीक्षा')} – {reviewModal.equipment_name}</h3>
             <div className="input-group">
-              <label className="input-label">Equipment Rating (1–5)</label>
+              <label className="input-label">{pick('Equipment Rating (1–5)', 'యంత్ర రేటింగ్ (1–5)', 'यंत्र रेटिंग (1–5)')}</label>
               <select className="input-control" value={ratingForm.rating} onChange={(e) => setRatingForm((p) => ({ ...p, rating: Number(e.target.value) }))}>
                 {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} ({n} / 5)</option>)}
               </select>
             </div>
             <div className="input-group">
-              <label className="input-label">Owner & Operator Rating (1–5)</label>
+              <label className="input-label">{pick('Owner & Operator Rating (1–5)', 'యజమాని & ఆపరేటర్ రేటింగ్ (1–5)', 'मालिक और ऑपरेटर रेटिंग (1–5)')}</label>
               <select className="input-control" value={ratingForm.ownerRating} onChange={(e) => setRatingForm((p) => ({ ...p, ownerRating: Number(e.target.value) }))}>
                 {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} ({n} / 5)</option>)}
               </select>
             </div>
             <div className="input-group">
-              <label className="input-label">Review Comments</label>
-              <textarea rows={3} className="input-control" value={ratingForm.reviewText} onChange={(e) => setRatingForm((p) => ({ ...p, reviewText: e.target.value }))} placeholder="Share machine condition, mileage, punctuality..." />
+              <label className="input-label">{pick('Review Comments', 'సమీక్ష వ్యాఖ్యలు', 'समीक्षा टिप्पणी')}</label>
+              <textarea rows={3} className="input-control" value={ratingForm.reviewText} onChange={(e) => setRatingForm((p) => ({ ...p, reviewText: e.target.value }))} placeholder={pick('Share machine condition, mileage, punctuality...', 'యంత్ర స్థితి, మైలేజ్, సమయపాలన గురించి రాయండి...', 'मशीन की स्थिति, माइलेज, समय की पाबंदी साझा करें...')} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button type="button" onClick={() => setReviewModal(null)} className="btn btn-outline">Close</button>
-              <button type="submit" className="btn btn-primary">Submit Review</button>
+              <button type="button" onClick={() => setReviewModal(null)} className="btn btn-outline">{pick('Close', 'మూసివేయండి', 'बंद करें')}</button>
+              <button type="submit" className="btn btn-primary">{pick('Submit Review', 'సమీక్షను సమర్పించండి', 'समीक्षा सबमिट करें')}</button>
             </div>
           </form>
         </div>

@@ -49,7 +49,7 @@ function ProductSpecs({ p }) {
 }
 
 export default function SellerProductAdsStrip({ titleOverride = '' }) {
-  const { lang, pick } = useLanguage();
+  const { pick, pickName } = useLanguage();
   const { user } = useAuth();
   const [ads, setAds] = useState([]);
   const [paused, setPaused] = useState(false);
@@ -117,11 +117,11 @@ export default function SellerProductAdsStrip({ titleOverride = '' }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Megaphone size={22} color="#b45309" />
           <h2 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 800, color: '#14532d' }}>
-            {titleOverride || (lang === 'te' ? 'విక్రేతల ప్రత్యేక ప్రకటనలు (Agri Input Ads)' : 'Featured Agri Input Seller Ads')}
+            {titleOverride || pick('Featured Agri Input Seller Ads', 'విక్రేతల ప్రత్యేక ప్రకటనలు (Agri Input Ads)', 'प्रमुख कृषि इनपुट विक्रेता विज्ञापन')}
           </h2>
         </div>
         <Link to="/agri-store" className="btn btn-secondary" style={{ minHeight: 36, padding: '4px 12px', fontSize: '0.86rem' }}>
-          {lang === 'te' ? 'అన్నీ చూడండి →' : 'View Full Store →'}
+          {pick('View Full Store →', 'అన్నీ చూడండి →', 'पूरा स्टोर देखें →')}
         </Link>
       </div>
 
@@ -177,16 +177,16 @@ export default function SellerProductAdsStrip({ titleOverride = '' }) {
                   }}
                 >
                   <Tag size={11} style={{ verticalAlign: 'middle', marginRight: 3 }} />
-                  AD • {pick(p.category_name_en, p.category_name_te)}
+                  {pick('AD', 'ప్రకటన', 'विज्ञापन')} • {pickName(p.category_name_en, p.category_name_te)}
                 </span>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                 <strong style={{ fontSize: '1.02rem', color: 'var(--text-primary)' }}>
-                  {pick(p.product_name_en, p.product_name_te)}
+                  {pickName(p.product_name_en, p.product_name_te)}
                 </strong>
                 <span className="badge badge-green" style={{ fontSize: '0.7rem' }}>
-                  <CheckCircle2 size={11} /> Verified
+                  <CheckCircle2 size={11} /> {pick('Verified', 'ధృవీకరించబడింది', 'सत्यापित')}
                 </span>
               </div>
 
@@ -196,7 +196,7 @@ export default function SellerProductAdsStrip({ titleOverride = '' }) {
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600 }}> / {p.pack_size}</span>
                 </div>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: p.available_stock > 0 ? '#15803d' : '#dc2626' }}>
-                  Stock: {p.available_stock}
+                  {pick('Stock', 'స్టాక్', 'स्टॉक')}: {p.available_stock}
                 </span>
               </div>
 
@@ -207,12 +207,12 @@ export default function SellerProductAdsStrip({ titleOverride = '' }) {
               )}
 
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', borderTop: '1px solid var(--border-subtle)', paddingTop: 6 }}>
-                <Store size={12} style={{ verticalAlign: 'middle' }} /> <strong>{p.seller_name}</strong> ({p.mandal_name_en}, {p.district_name_en})
+                <Store size={12} style={{ verticalAlign: 'middle' }} /> <strong>{p.seller_name}</strong> ({pickName(p.mandal_name_en, p.mandal_name_te)}, {pickName(p.district_name_en, p.district_name_te)})
               </div>
 
               <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
                 <button type="button" onClick={() => setActiveAd(p)} className="btn btn-primary" style={{ flex: 1, minHeight: 36, padding: '5px 10px', fontSize: '0.85rem' }}>
-                  {lang === 'te' ? 'పూర్తి వివరాలు & ఆర్డర్' : 'View Ad & Enquire'}
+                  {pick('View Ad & Enquire', 'పూర్తి వివరాలు & ఆర్డర్', 'विवरण देखें और पूछताछ करें')}
                 </button>
                 <a href={`tel:${p.seller_mobile}`} className="btn btn-secondary" style={{ minHeight: 36, padding: '5px 10px' }} title={`Call ${p.seller_mobile}`}>
                   <Phone size={15} />
@@ -264,20 +264,20 @@ export default function SellerProductAdsStrip({ titleOverride = '' }) {
               <form onSubmit={sendQuickEnquiry}>
                 <div className="grid-2">
                   <div className="input-group">
-                    <label className="input-label">Quantity Needed</label>
+                    <label className="input-label">{pick('Quantity Needed', 'అవసరమైన పరిమాణం', 'आवश्यक मात्रा')}</label>
                     <input type="number" min="1" className="input-control" value={qty} onChange={(e) => setQty(e.target.value)} required />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Note to Seller</label>
-                    <input className="input-control" value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Ask about availability or delivery" />
+                    <label className="input-label">{pick('Note to Seller', 'విక్రేతకు సందేశం', 'विक्रेता के लिए संदेश')}</label>
+                    <input className="input-control" value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={pick('Ask about availability or delivery', 'లభ్యత లేదా డెలివరీ గురించి అడగండి', 'उपलब्धता या डिलीवरी के बारे में पूछें')} />
                   </div>
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                  <Send size={16} /> Send Enquiry to Seller
+                  <Send size={16} /> {pick('Send Enquiry to Seller', 'విక్రేతకు విచారణ పంపండి', 'विक्रेता को पूछताछ भेजें')}
                 </button>
               </form>
             ) : (
-              <Link to="/login" className="btn btn-primary" style={{ width: '100%' }}>Login to Send Enquiry</Link>
+              <Link to="/login" className="btn btn-primary" style={{ width: '100%' }}>{pick('Login to Send Enquiry', 'విచారణ పంపడానికి లాగిన్ చేయండి', 'पूछताछ भेजने के लिए लॉगिन करें')}</Link>
             )}
           </div>
         </div>

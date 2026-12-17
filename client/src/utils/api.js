@@ -31,7 +31,10 @@ export async function apiRequest(path, { method = 'GET', body, isFormData = fals
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const errMsg = (lang === 'en' ? data.en : data.te) || data.message || 'Request failed';
+    const errMsg =
+      (lang === 'hi' ? data.hi || data.en : lang === 'en' ? data.en : data.te) ||
+      data.message ||
+      (lang === 'hi' ? 'अनुरोध विफल रहा' : 'Request failed');
     const err = new Error(errMsg);
     err.status = res.status;
     err.data = data;

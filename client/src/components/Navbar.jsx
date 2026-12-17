@@ -19,17 +19,19 @@ import {
   Tractor,
   Wrench,
   Calendar,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang, t, pick } = useLanguage();
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [openMenu, setOpenMenu] = useState(null); // 'services' | 'info' | null
+  const [openMenu, setOpenMenu] = useState(null); // 'services' | 'info' | 'equipment' | 'mobile' | null
   const [searchQuery, setSearchQuery] = useState('');
   const navRef = useRef(null);
 
@@ -58,6 +60,11 @@ export default function Navbar() {
     navigate(isInputItem ? `/agri-store?search=${encodeURIComponent(q)}` : `/marketplace?q=${encodeURIComponent(q)}`);
   };
 
+  const handleLogout = () => {
+    setOpenMenu(null);
+    logout();
+  };
+
   const dashboardPath = user
     ? user.role === 'FARMER'
       ? '/farmer'
@@ -70,7 +77,7 @@ export default function Navbar() {
 
   return (
     <header className="topbar" ref={navRef}>
-      <div className="container topbar-inner">
+      <div className="topbar-inner">
         {/* Left Brand */}
         <Link to="/" className="brand" style={{ flexShrink: 0 }}>
           <img
@@ -88,14 +95,14 @@ export default function Navbar() {
           />
           <div>
             <div style={{ lineHeight: 1.05, fontSize: '1.22rem', fontWeight: 800, color: '#132a17' }}>AgriConnect</div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-              {lang === 'te' ? 'రైతులు • కొనుగోలుదారులు • విక్రేతలు' : 'Farmers • Buyers • Suppliers'}
+            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }} className="topbar-brand-subtitle">
+              {pick('Farmers • Buyers • Suppliers', 'రైతులు • కొనుగోలుదారులు • విక్రేతలు', 'किसान • खरीदार • विक्रेता')}
             </div>
           </div>
         </Link>
 
         {/* Center Navigation Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 4, position: 'relative' }} className="hide-mobile">
+        <nav className="topbar-nav">
           <Link to="/" className={`topbar-nav-link ${location.pathname === '/' ? 'active' : ''}`}>
             <Home size={16} />
             <span>{t('nav.home')}</span>
@@ -114,7 +121,7 @@ export default function Navbar() {
               className={`topbar-nav-link ${location.pathname.startsWith('/equipment-rental') ? 'active' : ''}`}
             >
               <Tractor size={16} />
-              <span>{lang === 'te' ? 'యంత్రాల అద్దె' : 'Rent Farm Equipment'}</span>
+              <span>{pick('Rent Farm Equipment', 'యంత్రాల అద్దె', 'कृषि यंत्र किराया')}</span>
               <ChevronDown size={14} />
             </button>
             {openMenu === 'equipment' && (
@@ -122,18 +129,18 @@ export default function Navbar() {
                 <Link to="/equipment-rental" className="topbar-dropdown-item">
                   <Tractor size={16} color="var(--green-primary)" />
                   <div>
-                    <div style={{ fontWeight: 700 }}>{lang === 'te' ? 'యంత్రం అద్దెకు తీసుకోండి' : 'Rent Equipment'}</div>
+                    <div style={{ fontWeight: 700 }}>{pick('Rent Equipment', 'యంత్రం అద్దెకు తీసుకోండి', 'यंत्र किराए पर लें')}</div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                      {lang === 'te' ? 'రైతుల కోసం ట్రాక్టర్లు, డ్రోన్లు & యంత్రాలు' : 'Browse & book nearby farm machinery'}
+                      {pick('Browse & book nearby farm machinery', 'రైతుల కోసం ట్రాక్టర్లు, డ్రోన్లు & యంత్రాలు', 'नज़दीकी ट्रैक्टर, ड्रोन और कृषि यंत्र बुक करें')}
                     </div>
                   </div>
                 </Link>
                 <Link to={user ? '/equipment-rental/list' : '/login'} className="topbar-dropdown-item">
                   <Wrench size={16} color="#d97706" />
                   <div>
-                    <div style={{ fontWeight: 700 }}>{lang === 'te' ? 'యంత్రాన్ని అద్దెకు పెట్టండి' : 'List Equipment for Rent'}</div>
+                    <div style={{ fontWeight: 700 }}>{pick('List Equipment for Rent', 'యంత్రాన్ని అద్దెకు పెట్టండి', 'यंत्र किराए पर दें')}</div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                      {lang === 'te' ? 'యంత్ర యజమానులకు అద్దె ఆదాయం' : 'Register machinery & earn rental income'}
+                      {pick('Register machinery & earn rental income', 'యంత్ర యజమానులకు అద్దె ఆదాయం', 'मशीनरी पंजीकृत करें और किराया आय कमाएँ')}
                     </div>
                   </div>
                 </Link>
@@ -141,11 +148,11 @@ export default function Navbar() {
                   <>
                     <Link to="/equipment-rental/my-bookings" className="topbar-dropdown-item">
                       <Calendar size={16} color="#0284c7" />
-                      <span>{lang === 'te' ? 'నా యంత్ర బుకింగ్‌లు' : 'My Equipment Bookings'}</span>
+                      <span>{pick('My Equipment Bookings', 'నా యంత్ర బుకింగ్‌లు', 'मेरी यंत्र बुकिंग')}</span>
                     </Link>
                     <Link to="/equipment-rental/owner" className="topbar-dropdown-item">
                       <LayoutGrid size={16} color="#7c3aed" />
-                      <span>{lang === 'te' ? 'యజమాని అద్దె డాష్‌బోర్డ్' : 'Equipment Owner Dashboard'}</span>
+                      <span>{pick('Equipment Owner Dashboard', 'యజమాని అద్దె డాష్‌బోర్డ్', 'यंत्र मालिक डैशबोर्ड')}</span>
                     </Link>
                   </>
                 )}
@@ -161,32 +168,47 @@ export default function Navbar() {
               className={`topbar-nav-link ${['/agri-store', '/farmer', '/buyer', '/seller'].some((p) => location.pathname.startsWith(p)) ? 'active' : ''}`}
             >
               <LayoutGrid size={16} />
-              <span>{lang === 'te' ? 'సేవలు' : 'Services'}</span>
+              <span>{pick('Services', 'సేవలు', 'सेवाएँ')}</span>
               <ChevronDown size={14} />
             </button>
             {openMenu === 'services' && (
               <div className="topbar-dropdown-menu">
                 <Link to="/agri-store" className="topbar-dropdown-item">
                   <Store size={16} color="var(--green-primary)" />
-                  <span>{lang === 'te' ? 'వ్యవసాయ ఇన్‌పుట్ స్టోర్' : 'Agri Inputs Store'}</span>
+                  <span>{pick('Agri Inputs Store', 'వ్యవసాయ ఇన్‌పుట్ స్టోర్', 'कृषि इनपुट स्टोर')}</span>
                 </Link>
                 <Link to={user?.role === 'FARMER' ? '/farmer/add-product' : '/login?role=FARMER'} className="topbar-dropdown-item">
                   <Sprout size={16} color="#d97706" />
-                  <span>{lang === 'te' ? 'పంట అమ్మండి (Farmer)' : 'Sell Produce (Farmer)'}</span>
+                  <span>{pick('Sell Produce (Farmer)', 'పంట అమ్మండి (Farmer)', 'उपज बेचें (किसान)')}</span>
                 </Link>
                 <Link to={user?.role === 'FARMER' ? '/farmer/livestock-multi' : '/marketplace'} className="topbar-dropdown-item">
                   <LayoutGrid size={16} color="#db2777" />
-                  <span>{lang === 'te' ? 'పశుసంపద (Livestock)' : 'Livestock & Dairy'}</span>
+                  <span>{pick('Livestock & Dairy', 'పశుసంపద (Livestock)', 'पशुधन और डेयरी')}</span>
                 </Link>
                 <Link to={user ? dashboardPath : '/login?role=BUYER'} className="topbar-dropdown-item">
                   <User size={16} color="#0284c7" />
-                  <span>{user ? (lang === 'te' ? 'నా డాష్‌బోర్డ్' : 'My Dashboard') : lang === 'te' ? 'కొనుగోలుదారు లాగిన్' : 'Buyer / Seller Portal'}</span>
+                  <span>
+                    {user
+                      ? pick('My Dashboard', 'నా డాష్‌బోర్డ్', 'मेरा डैशबोर्ड')
+                      : pick('Buyer / Seller Portal', 'కొనుగోలుదారు లాగిన్', 'खरीदार / विक्रेता पोर्टल')}
+                  </span>
                 </Link>
                 {user && ['ADMIN', 'FIELD_COORDINATOR'].includes(user.role) && (
                   <Link to="/admin" className="topbar-dropdown-item">
                     <ShieldCheck size={16} color="var(--green-primary)" />
                     <span>{t('nav.adminDashboard')}</span>
                   </Link>
+                )}
+                {user && (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="topbar-dropdown-item"
+                    style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'var(--danger-red)' }}
+                  >
+                    <LogOut size={16} color="var(--danger-red)" />
+                    <span>{t('nav.logout')}</span>
+                  </button>
                 )}
               </div>
             )}
@@ -200,22 +222,22 @@ export default function Navbar() {
               className={`topbar-nav-link ${location.pathname.startsWith('/ai-assistant') ? 'active' : ''}`}
             >
               <BookOpen size={16} />
-              <span>{lang === 'te' ? 'సమాచారం' : 'Information'}</span>
+              <span>{pick('Information', 'సమాచారం', 'जानकारी')}</span>
               <ChevronDown size={14} />
             </button>
             {openMenu === 'info' && (
               <div className="topbar-dropdown-menu">
                 <Link to="/ai-assistant" className="topbar-dropdown-item">
                   <Bot size={16} color="var(--green-primary)" />
-                  <span>{lang === 'te' ? 'AI పంట సలహా & వాతావరణం' : 'Crop Advisory & Weather'}</span>
+                  <span>{pick('Crop Advisory & Weather', 'AI పంట సలహా & వాతావరణం', 'AI फसल सलाह और मौसम')}</span>
                 </Link>
                 <Link to="/#schemes" onClick={() => setOpenMenu(null)} className="topbar-dropdown-item">
                   <Landmark size={16} color="#0284c7" />
-                  <span>{lang === 'te' ? 'ప్రభుత్వ రైతు పథకాలు' : 'Govt Schemes & Subsidies'}</span>
+                  <span>{pick('Govt Schemes & Subsidies', 'ప్రభుత్వ రైతు పథకాలు', 'सरकारी योजनाएं और सब्सिडी')}</span>
                 </Link>
                 <Link to="/marketplace" className="topbar-dropdown-item">
                   <ShoppingBag size={16} color="#16a34a" />
-                  <span>{lang === 'te' ? 'తాజా మార్కెట్ ధరలు' : 'Latest Crop Listings'}</span>
+                  <span>{pick('Latest Crop Listings', 'తాజా మార్కెట్ ధరలు', 'ताज़ा बाज़ार फसलें')}</span>
                 </Link>
               </div>
             )}
@@ -223,19 +245,19 @@ export default function Navbar() {
 
           <Link to="/#support" className="topbar-nav-link">
             <Headphones size={16} />
-            <span>{lang === 'te' ? 'సహాయం' : 'Support'}</span>
+            <span>{pick('Support', 'సహాయం', 'सहायता')}</span>
           </Link>
         </nav>
 
         {/* Right Controls: Search + Lang + Alerts + Auth */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div className="topbar-right">
           <form onSubmit={handleSearchSubmit} className="topbar-search">
             <Search size={15} color="#64748b" style={{ flexShrink: 0 }} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={lang === 'te' ? 'విత్తనాలు, పంటలు వెతకండి...' : 'Search seeds, products, services...'}
+              placeholder={pick('Search seeds, products, services...', 'విత్తనాలు, పంటలు వెతకండి...', 'बीज, फसलें, सेवाएं खोजें...')}
               aria-label="Search AgriConnect"
             />
           </form>
@@ -295,20 +317,23 @@ export default function Navbar() {
               <Link
                 to={dashboardPath}
                 className="btn btn-primary"
-                style={{ minHeight: 38, padding: '6px 14px', borderRadius: 999, fontSize: '0.86rem' }}
-                title={lang === 'te' ? 'నా డాష్‌బోర్డ్' : 'Open Dashboard'}
+                style={{ minHeight: 38, padding: '6px 12px', borderRadius: 999, fontSize: '0.84rem' }}
+                title={pick('Open Dashboard', 'నా డాష్‌బోర్డ్', 'डैशबोर्ड खोलें')}
               >
                 <User size={15} />
-                <span>{user.full_name.split(' ')[0]}</span>
+                <span style={{ maxWidth: 96, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user.full_name.split(' ')[0]}
+                </span>
               </Link>
               <button
                 type="button"
-                onClick={logout}
-                className="btn btn-outline"
-                style={{ minHeight: 38, padding: '6px 10px', borderRadius: 999 }}
+                onClick={handleLogout}
+                className="btn btn-logout"
+                style={{ minHeight: 38, padding: '6px 12px', borderRadius: 999, fontSize: '0.84rem', whiteSpace: 'nowrap' }}
                 title={t('nav.logout')}
               >
-                <LogOut size={16} />
+                <LogOut size={15} />
+                <span>{t('nav.logout')}</span>
               </button>
             </>
           ) : (
@@ -318,11 +343,52 @@ export default function Navbar() {
               style={{ minHeight: 38, padding: '6px 16px', borderRadius: 999, fontSize: '0.86rem' }}
             >
               <User size={15} />
-              <span>{lang === 'te' ? 'లాగిన్ / నమోదు' : 'Login / Register'}</span>
+              <span>{pick('Login / Register', 'లాగిన్ / నమోదు', 'लॉगिन / पंजीकरण')}</span>
             </Link>
           )}
+
+          <button
+            type="button"
+            className="btn btn-outline topbar-menu-btn"
+            onClick={() => setOpenMenu((m) => (m === 'mobile' ? null : 'mobile'))}
+            aria-label="Toggle navigation menu"
+            style={{ minHeight: 38, padding: '6px 10px', borderRadius: 999 }}
+          >
+            {openMenu === 'mobile' ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
       </div>
+
+      {openMenu === 'mobile' && (
+        <div className="topbar-mobile-drawer">
+          <form onSubmit={handleSearchSubmit} className="topbar-search" style={{ display: 'flex', width: '100%', maxWidth: '100%', marginBottom: 8 }}>
+            <Search size={15} color="#64748b" style={{ flexShrink: 0 }} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={pick('Search seeds, products, services...', 'విత్తనాలు, పంటలు వెతకండి...', 'बीज, फसलें, सेवाएं खोजें...')}
+              aria-label="Search AgriConnect"
+            />
+          </form>
+          <Link to="/" className="topbar-dropdown-item"><Home size={16} /><span>{t('nav.home')}</span></Link>
+          <Link to="/marketplace" className="topbar-dropdown-item"><ShoppingBag size={16} /><span>{t('nav.marketplace')}</span></Link>
+          <Link to="/equipment-rental" className="topbar-dropdown-item"><Tractor size={16} /><span>{pick('Rent Farm Equipment', 'యంత్రాల అద్దె', 'कृषि यंत्र किराया')}</span></Link>
+          <Link to="/agri-store" className="topbar-dropdown-item"><Store size={16} /><span>{pick('Agri Inputs Store', 'వ్యవసాయ ఇన్‌పుట్ స్టోర్', 'कृषि इनपुट स्टोर')}</span></Link>
+          <Link to="/ai-assistant" className="topbar-dropdown-item"><Bot size={16} /><span>{pick('Crop Advisory & Weather', 'AI పంట సలహా & వాతావరణం', 'AI फसल सलाह और मौसम')}</span></Link>
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="topbar-dropdown-item"
+              style={{ width: '100%', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: 'var(--danger-red)' }}
+            >
+              <LogOut size={16} color="var(--danger-red)" />
+              <span>{t('nav.logout')}</span>
+            </button>
+          )}
+        </div>
+      )}
     </header>
   );
 }

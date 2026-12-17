@@ -8,8 +8,18 @@ import { apiRequest } from '../../utils/api';
 import ListingCard from '../../components/ListingCard';
 import SellerProductAdsStrip from '../../components/SellerProductAdsStrip';
 
+const CATEGORY_DESC_HI = {
+  SPICES: 'गुंटूर मिर्च, हल्दी और सुगंधित मसाले',
+  GRAINS: 'सोना मसूरी, स्वर्णा धान, मक्का और बाजरा',
+  PULSES: 'उड़द, मूंग, चना और अरहर दाल',
+  COMMERCIAL: 'कपास, मूंगफली और गन्ना',
+  VEGETABLES: 'ताज़ा टमाटर, बैंगन, भिंडी और प्याज',
+  FRUITS: 'केला, आम, नारियल और पपीता',
+  LIVESTOCK: 'डेयरी गाय, मुर्रा भैंस, बकरी, भेड़ और मुर्गीपालन',
+};
+
 export default function BuyerDashboardPage() {
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { user, buyerProfile } = useAuth();
   const { categories, products, units, grades, districts } = useMasterData();
 
@@ -83,8 +93,8 @@ export default function BuyerDashboardPage() {
     });
     setMatchedListings(res.matches || []);
     setBanner(
-      (lang === 'te' ? res.te : res.en) +
-        ` (${res.matchesCount} matching listings found)`
+      pick(res.en, res.te, res.hi || 'आपकी खरीद आवश्यकता सफलतापूर्वक पोस्ट हो गई है!') +
+        ` (${res.matchesCount} ${pick('matching listings found', 'సరిపోయే పంటలు లభించాయి', 'मेल खाने वाली फसलें मिलीं')})`
     );
     loadAll();
   };
@@ -114,7 +124,7 @@ export default function BuyerDashboardPage() {
             className="btn"
             style={{ background: '#fef3c7', color: '#92400e', border: '1.5px solid #f59e0b', fontWeight: 800 }}
           >
-            🐄 {lang === 'te' ? 'పశుసంపద కొనండి (Livestock)' : lang === 'hi' ? 'पशुधन खरीदें (Livestock)' : 'Buy Livestock (Cows, Goats...)'}
+            🐄 {pick('Buy Livestock (Cows, Goats...)', 'పశుసంపద కొనండి (Livestock)', 'पशुधन खरीदें (Livestock)')}
           </Link>
         )}
       </div>
@@ -132,19 +142,19 @@ export default function BuyerDashboardPage() {
         <Link to="/marketplace?harvestStatus=UPCOMING" className="card card-interactive">
           <CalendarClock size={28} color="#d97706" />
           <div style={{ fontWeight: 800, fontSize: '1.1rem', marginTop: 8 }}>{t('buyer.upcomingHarvests')}</div>
-          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.upcomingHarvestsCount || 0} listings</div>
+          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.upcomingHarvestsCount || 0} {pick('listings', 'పంటలు', 'फसलें')}</div>
         </Link>
 
         <button type="button" onClick={() => setTab('REQUIREMENTS')} className="card card-interactive" style={{ textAlign: 'left' }}>
           <PlusCircle size={28} color="#0284c7" />
           <div style={{ fontWeight: 800, fontSize: '1.1rem', marginTop: 8 }}>{t('buyer.postRequirement')}</div>
-          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.openRequirementsCount || 0} open</div>
+          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.openRequirementsCount || 0} {pick('open', 'తెరిచి ఉన్నాయి', 'सक्रिय')}</div>
         </button>
 
         <button type="button" onClick={() => setTab('SAVED')} className="card card-interactive" style={{ textAlign: 'left' }}>
           <Heart size={28} color="#dc2626" />
           <div style={{ fontWeight: 800, fontSize: '1.1rem', marginTop: 8 }}>{t('buyer.savedFarmers')}</div>
-          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.savedCount || 0} saved</div>
+          <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{stats.savedCount || 0} {pick('saved', 'సేవ్ చేసినవి', 'सहेजी गई')}</div>
         </button>
       </div>
 
@@ -169,7 +179,7 @@ export default function BuyerDashboardPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                {lang === 'te' ? 'రైతులు అందుబాటులో ఉంచిన పంటలు' : 'Crops Provided by Farmers'}
+                {pick('Crops Provided by Farmers', 'రైతులు అందుబాటులో ఉంచిన పంటలు', 'किसानों द्वारा उपलब्ध फसलें')}
               </h2>
               <Link to="/marketplace" className="btn btn-outline" style={{ minHeight: 38 }}>
                 {t('common.search')}
@@ -189,8 +199,8 @@ export default function BuyerDashboardPage() {
                 <Link key={c.category_id} to={`/marketplace?categoryId=${c.category_id}`} className="card card-interactive" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                   <img src={c.image_url} alt={c.category_name_en} style={{ width: 72, height: 56, borderRadius: 10, objectFit: 'cover' }} />
                   <div>
-                    <div style={{ fontWeight: 800 }}>{pick(c.category_name_en, c.category_name_te)}</div>
-                    <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{pick(c.description_en, c.description_te)}</div>
+                    <div style={{ fontWeight: 800 }}>{pickName(c.category_name_en, c.category_name_te)}</div>
+                    <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{pick(c.description_en, c.description_te, CATEGORY_DESC_HI[c.category_code] || c.description_en)}</div>
                   </div>
                 </Link>
               ))}
@@ -205,86 +215,94 @@ export default function BuyerDashboardPage() {
             <h2 style={{ margin: '0 0 14px', fontSize: '1.2rem' }}>{t('buyer.postRequirement')}</h2>
             <div className="grid-2">
               <div className="input-group">
-                <label className="input-label">Category</label>
+                <label className="input-label">{pick('Category', 'వర్గం', 'श्रेणी')}</label>
                 <select className="input-control" value={reqForm.categoryId} onChange={(e) => setReqForm({ ...reqForm, categoryId: e.target.value, productId: '' })}>
-                  {categories.map((c) => <option key={c.category_id} value={c.category_id}>{pick(c.category_name_en, c.category_name_te)}</option>)}
+                  {categories.map((c) => <option key={c.category_id} value={c.category_id}>{pickName(c.category_name_en, c.category_name_te)}</option>)}
                 </select>
               </div>
               <div className="input-group">
-                <label className="input-label">Product</label>
+                <label className="input-label">{pick('Product', 'పంట / ఉత్పత్తి', 'फसल / उत्पाद')}</label>
                 <select className="input-control" required value={reqForm.productId} onChange={(e) => setReqForm({ ...reqForm, productId: e.target.value })}>
-                  <option value="">-- Select --</option>
-                  {filteredProducts.map((p) => <option key={p.product_id} value={p.product_id}>{pick(p.product_name_en, p.product_name_te)}</option>)}
+                  <option value="">{pick('-- Select --', '-- ఎంచుకోండి --', '-- चुनें --')}</option>
+                  {filteredProducts.map((p) => <option key={p.product_id} value={p.product_id}>{pickName(p.product_name_en, p.product_name_te)}</option>)}
                 </select>
               </div>
               <div className="input-group">
-                <label className="input-label">Required Quantity</label>
+                <label className="input-label">{pick('Required Quantity', 'కావాల్సిన పరిమాణం', 'आवश्यक मात्रा')}</label>
                 <input type="number" step="0.5" required className="input-control" value={reqForm.requiredQuantity} onChange={(e) => setReqForm({ ...reqForm, requiredQuantity: e.target.value })} />
               </div>
               <div className="input-group">
-                <label className="input-label">Unit</label>
+                <label className="input-label">{pick('Unit', 'యూనిట్', 'इकाई')}</label>
                 <select className="input-control" value={reqForm.unitId} onChange={(e) => setReqForm({ ...reqForm, unitId: e.target.value })}>
-                  {units.map((u) => <option key={u.unit_id} value={u.unit_id}>{pick(u.unit_name_en, u.unit_name_te)}</option>)}
+                  {units.map((u) => <option key={u.unit_id} value={u.unit_id}>{pickName(u.unit_name_en, u.unit_name_te)}</option>)}
                 </select>
               </div>
               <div className="input-group">
-                <label className="input-label">Min Price (₹)</label>
+                <label className="input-label">{pick('Min Price (₹)', 'కనీస ధర (₹)', 'न्यूनतम कीमत (₹)')}</label>
                 <input type="number" className="input-control" value={reqForm.minPrice} onChange={(e) => setReqForm({ ...reqForm, minPrice: e.target.value })} />
               </div>
               <div className="input-group">
-                <label className="input-label">Max Price (₹)</label>
+                <label className="input-label">{pick('Max Price (₹)', 'గరిష్ట ధర (₹)', 'अधिकतम कीमत (₹)')}</label>
                 <input type="number" required className="input-control" value={reqForm.maxPrice} onChange={(e) => setReqForm({ ...reqForm, maxPrice: e.target.value })} />
               </div>
               <div className="input-group">
-                <label className="input-label">Required By Date</label>
+                <label className="input-label">{pick('Required By Date', 'కావాల్సిన తేదీ', 'आवश्यक तिथि')}</label>
                 <input type="date" required className="input-control" value={reqForm.requiredByDate} onChange={(e) => setReqForm({ ...reqForm, requiredByDate: e.target.value })} />
               </div>
               <div className="input-group">
-                <label className="input-label">Preferred Quality</label>
+                <label className="input-label">{pick('Preferred Quality', 'కోరుకున్న నాణ్యత', 'पसंदीदा गुणवत्ता')}</label>
                 <select className="input-control" value={reqForm.preferredGradeId} onChange={(e) => setReqForm({ ...reqForm, preferredGradeId: e.target.value })}>
-                  <option value="">Any Grade</option>
-                  {grades.map((g) => <option key={g.grade_id} value={g.grade_id}>{pick(g.grade_name_en, g.grade_name_te)}</option>)}
+                  <option value="">{pick('Any Grade', 'ఏదైనా గ్రేడ్', 'कोई भी ग्रेड')}</option>
+                  {grades.map((g) => <option key={g.grade_id} value={g.grade_id}>{pickName(g.grade_name_en, g.grade_name_te)}</option>)}
                 </select>
               </div>
               <div className="input-group">
-                <label className="input-label">Delivery District</label>
+                <label className="input-label">{pick('Delivery District', 'డెలివరీ జిల్లా', 'डिलीवरी जिला')}</label>
                 <select className="input-control" value={reqForm.deliveryDistrictId} onChange={(e) => setReqForm({ ...reqForm, deliveryDistrictId: e.target.value })}>
-                  {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>)}
+                  {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te)}</option>)}
                 </select>
               </div>
               <div className="input-group">
-                <label className="input-label">Search Radius (KM)</label>
+                <label className="input-label">{pick('Search Radius (KM)', 'వెతుకు దూరం (KM)', 'खोज दायरा (KM)')}</label>
                 <select className="input-control" value={reqForm.maxDistanceKm} onChange={(e) => setReqForm({ ...reqForm, maxDistanceKm: e.target.value })}>
-                  <option value="25">25 KM</option>
-                  <option value="50">50 KM</option>
-                  <option value="100">100 KM</option>
-                  <option value="200">200 KM</option>
+                  <option value="25">{pick('25 KM', '25 కి.మీ', '25 किमी')}</option>
+                  <option value="50">{pick('50 KM', '50 కి.మీ', '50 किमी')}</option>
+                  <option value="100">{pick('100 KM', '100 కి.మీ', '100 किमी')}</option>
+                  <option value="200">{pick('200 KM', '200 కి.మీ', '200 किमी')}</option>
                 </select>
               </div>
             </div>
             <div className="input-group">
-              <label className="input-label">Delivery Location</label>
+              <label className="input-label">{pick('Delivery Location', 'డెలివరీ ప్రదేశం', 'डिलीवरी स्थान')}</label>
               <input type="text" required className="input-control" value={reqForm.deliveryLocationText} onChange={(e) => setReqForm({ ...reqForm, deliveryLocationText: e.target.value })} />
             </div>
             <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-              <Sparkles size={18} /> Publish & Notify Matching Farmers
+              <Sparkles size={18} /> {pick('Publish & Notify Matching Farmers', 'ప్రచురించండి & సరిపోయే రైతులకు తెలియజేయండి', 'प्रकाशित करें और उपयुक्त किसानों को सूचित करें')}
             </button>
           </form>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div className="card">
-              <h2 style={{ margin: '0 0 12px', fontSize: '1.2rem' }}>My Posted Requirements</h2>
+              <h2 style={{ margin: '0 0 12px', fontSize: '1.2rem' }}>{pick('My Posted Requirements', 'నేను పోస్ట్ చేసిన అవసరాలు', 'मेरी पोस्ट की गई आवश्यकताएं')}</h2>
               {myRequirements.map((r) => (
                 <div key={r.requirement_id} className="card" style={{ marginBottom: 10, background: 'var(--bg-mint)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong>{pick(r.product_name_en, r.product_name_te)}</strong>
-                    <span className="badge badge-green">{r.requirement_status}</span>
+                    <strong>{pickName(r.product_name_en, r.product_name_te)}</strong>
+                    <span className="badge badge-green">
+                      {r.requirement_status === 'OPEN'
+                        ? pick('OPEN', 'తెరిచి ఉంది', 'सक्रिय')
+                        : r.requirement_status === 'FULFILLED'
+                        ? pick('FULFILLED', 'పూర్తయింది', 'पूर्ण')
+                        : r.requirement_status === 'CLOSED'
+                        ? pick('CLOSED', 'మూసివేయబడింది', 'बंद')
+                        : r.requirement_status}
+                    </span>
                   </div>
                   <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    {r.required_quantity} {r.unit_name_en} • Max ₹{r.max_price}/{r.price_unit_name_en} • <MapPin size={13} /> {r.delivery_location_text}
+                    {r.required_quantity} {pickName(r.unit_name_en, r.unit_name_te)} • {pick('Max', 'గరిష్టం', 'अधिकतम')} ₹{r.max_price}/{pickName(r.price_unit_name_en, r.price_unit_name_te)} • <MapPin size={13} /> {r.delivery_location_text}
                   </div>
                   <button type="button" onClick={() => viewMatchesForReq(r.requirement_id)} className="btn btn-secondary" style={{ marginTop: 8, minHeight: 38 }}>
-                    <Sparkles size={15} /> Find Matching Farmers
+                    <Sparkles size={15} /> {pick('Find Matching Farmers', 'సరిపోయే రైతులను వెతకండి', 'उपयुक्त किसान खोजें')}
                   </button>
                 </div>
               ))}
@@ -292,16 +310,16 @@ export default function BuyerDashboardPage() {
 
             {matchedListings.length > 0 && (
               <div className="card">
-                <h3 style={{ margin: '0 0 12px' }}>Matched Farmer Listings ({matchedListings.length})</h3>
+                <h3 style={{ margin: '0 0 12px' }}>{pick('Matched Farmer Listings', 'సరిపోయే రైతుల పంటలు', 'उपयुक्त किसान लिस्टिंग')} ({matchedListings.length})</h3>
                 {matchedListings.map((m) => (
                   <Link key={m.listing_id} to={`/listings/${m.listing_id}`} className="card card-interactive" style={{ display: 'block', marginBottom: 10 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <strong>{m.farmer_name} — {pick(m.product_name_en, m.product_name_te)}</strong>
-                      <span className="badge badge-green">{m.matchScore}% Match</span>
+                      <strong>{m.farmer_name} — {pickName(m.product_name_en, m.product_name_te)}</strong>
+                      <span className="badge badge-green">{m.matchScore}% {pick('Match', 'సరిపోలిక', 'मिलान')}</span>
                     </div>
                     <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                      {m.available_quantity} {m.unit_name_en} • ₹{m.expected_price}/{m.price_unit_name_en} • {m.district_name_en}
-                      {m.distanceKm !== null ? ` (${m.distanceKm} km)` : ''}
+                      {m.available_quantity} {pickName(m.unit_name_en, m.unit_name_te)} • ₹{m.expected_price}/{pickName(m.price_unit_name_en, m.price_unit_name_te)} • {pickName(m.district_name_en, m.district_name_te)}
+                      {m.distanceKm !== null ? ` (${m.distanceKm} ${pick('km', 'కి.మీ', 'किमी')})` : ''}
                     </div>
                   </Link>
                 ))}
@@ -314,7 +332,7 @@ export default function BuyerDashboardPage() {
       {tab === 'SAVED' && (
         <div className="grid-3">
           {favourites.length === 0 ? (
-            <div className="card">No saved listings yet.</div>
+            <div className="card">{pick('No saved listings yet.', 'ఇంకా ఏ పంటలు సేవ్ చేయలేదు.', 'अभी तक कोई फसल सहेजी नहीं गई है।')}</div>
           ) : (
             favourites.map((f) => <ListingCard key={f.listing_id} listing={f} />)
           )}
@@ -327,15 +345,25 @@ export default function BuyerDashboardPage() {
             <div key={e.enquiry_id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <strong>{pick(e.product_name_en, e.product_name_te)}</strong> — Farmer: {e.farmer_name} ({e.district_name_en})
+                  <strong>{pickName(e.product_name_en, e.product_name_te)}</strong> — {pick('Farmer:', 'రైతు:', 'किसान:')} {e.farmer_name} ({pickName(e.district_name_en, e.district_name_te)})
                   <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 4 }}>
                     {Number(e.requested_quantity) > 0
-                      ? `Requested: ${e.requested_quantity} ${e.unit_name_en}`
-                      : 'Direct Enquiry (Quantity open)'}
-                    {e.offered_price ? ` • Offered ₹${e.offered_price}` : ''}
+                      ? `${pick('Requested:', 'అడిగిన పరిమాణం:', 'अनुरोधित मात्रा:')} ${e.requested_quantity} ${pickName(e.unit_name_en, e.unit_name_te)}`
+                      : pick('Direct Enquiry (Quantity open)', 'నేరుగా విచారణ (పరిమాణం తెరిచి ఉంది)', 'सीधी पूछताछ (मात्रा तय नहीं)')}
+                    {e.offered_price ? ` • ${pick('Offered', 'ఆఫర్', 'प्रस्तावित')} ₹${e.offered_price}` : ''}
                   </div>
                 </div>
-                <span className="badge badge-blue">{e.enquiry_status}</span>
+                <span className="badge badge-blue">
+                  {e.enquiry_status === 'NEW'
+                    ? pick('NEW', 'కొత్తది', 'नया')
+                    : e.enquiry_status === 'VIEWED'
+                    ? pick('VIEWED', 'చూడబడింది', 'देखा गया')
+                    : e.enquiry_status === 'RESPONDED'
+                    ? pick('RESPONDED', 'స్పందించారు', 'उत्तर दिया गया')
+                    : e.enquiry_status === 'CLOSED'
+                    ? pick('CLOSED', 'మూసివేయబడింది', 'बंद')
+                    : e.enquiry_status}
+                </span>
               </div>
             </div>
           ))}

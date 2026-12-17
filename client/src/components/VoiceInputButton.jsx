@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
  * Telugu (te-IN) & English (en-IN) Voice-Assisted Input using Browser Web Speech API
  */
 export default function VoiceInputButton({ onTranscript, placeholderHint }) {
-  const { lang, t } = useLanguage();
+  const { lang, t, pick } = useLanguage();
   const [listening, setListening] = useState(false);
   const [unsupported, setUnsupported] = useState(false);
 
@@ -44,7 +44,7 @@ export default function VoiceInputButton({ onTranscript, placeholderHint }) {
       </button>
       {unsupported && (
         <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-          {placeholderHint || (lang === 'te' ? 'ఈ బ్రౌజర్‌లో వాయిస్ సపోర్ట్ లేదు — కీబోర్డ్ వాడండి.' : 'Voice input not supported in this browser.')}
+          {placeholderHint || pick('Voice input not supported in this browser.', 'ఈ బ్రౌజర్‌లో వాయిస్ సపోర్ట్ లేదు — కీబోర్డ్ వాడండి.', 'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है — कीबोर्ड का उपयोग करें।')}
         </span>
       )}
     </div>

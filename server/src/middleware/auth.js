@@ -32,12 +32,16 @@ async function authenticate(req, res, next) {
   try {
     const user = await extractUserFromRequest(req);
     if (!user) {
-      return res.status(401).json({ error: true, ...getMsg('UNAUTHORIZED', req.headers['accept-language'] === 'en' ? 'en' : 'te') });
+      const hdrLang = String(req.headers['accept-language'] || '').toLowerCase().slice(0, 2);
+      const lang = ['hi', 'en', 'te'].includes(hdrLang) ? hdrLang : 'te';
+      return res.status(401).json({ error: true, ...getMsg('UNAUTHORIZED', lang) });
     }
     req.user = user;
     next();
   } catch (err) {
-    return res.status(401).json({ error: true, ...getMsg('UNAUTHORIZED', 'te') });
+    const hdrLang = String(req.headers['accept-language'] || '').toLowerCase().slice(0, 2);
+    const lang = ['hi', 'en', 'te'].includes(hdrLang) ? hdrLang : 'te';
+    return res.status(401).json({ error: true, ...getMsg('UNAUTHORIZED', lang) });
   }
 }
 
@@ -56,9 +60,11 @@ function requireRole(...allowedRoles) {
       return res.status(401).json({ error: true, ...getMsg('UNAUTHORIZED') });
     }
     if (!allowedRoles.includes(req.user.role)) {
+      const hdrLang = String(req.headers['accept-language'] || '').toLowerCase().slice(0, 2);
+      const lang = ['hi', 'en', 'te'].includes(hdrLang) ? hdrLang : req.user.preferred_language || 'te';
       return res.status(403).json({
         error: true,
-        ...getMsg('FORBIDDEN', req.user.preferred_language || 'te'),
+        ...getMsg('FORBIDDEN', lang),
       });
     }
     next();
