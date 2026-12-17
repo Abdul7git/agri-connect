@@ -7,7 +7,7 @@ import { apiRequest } from '../../utils/api';
 import SellerProductAdsStrip from '../../components/SellerProductAdsStrip';
 
 export default function FarmerDashboardPage() {
-  const { lang, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { user, farmerProfile } = useAuth();
   const [stats, setStats] = useState({
     totalProducts: 0,
@@ -59,7 +59,7 @@ export default function FarmerDashboardPage() {
                   borderRadius: 999,
                 }}
               >
-                {lang === 'te' ? 'రైతు డాష్‌బోర్డ్' : 'Farmer Portal'}
+                {pick('Farmer Portal', 'రైతు డాష్‌బోర్డ్', 'किसान पोर्टल')}
               </span>
               <span
                 className="badge"
@@ -75,14 +75,12 @@ export default function FarmerDashboardPage() {
               </span>
             </div>
             <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#ffffff' }}>
-              {lang === 'te' ? `నమస్కారం, ${user?.full_name || 'రైతు'}` : `Welcome, ${user?.full_name || 'Farmer'}`}
+              {pick(`Welcome, ${user?.full_name || 'Farmer'}`, `నమస్కారం, ${user?.full_name || 'రైతు'}`, `नमस्ते, ${user?.full_name || 'किसान'}`)}
             </h1>
             <div style={{ color: 'rgba(255,255,255,0.88)', marginTop: 4, fontWeight: 600, fontSize: '0.92rem' }}>
               {farmerProfile
-                ? `${farmerProfile.village_name_te || farmerProfile.village_name_en}, ${farmerProfile.mandal_name_te || farmerProfile.mandal_name_en}, ${farmerProfile.district_name_te || farmerProfile.district_name_en}`
-                : lang === 'te'
-                ? 'దయచేసి మీ ప్రొఫైల్ పూర్తి చేయండి'
-                : 'Please complete your profile'}
+                ? `${pickName(farmerProfile.village_name_en, farmerProfile.village_name_te)}, ${pickName(farmerProfile.mandal_name_en, farmerProfile.mandal_name_te)}, ${pickName(farmerProfile.district_name_en, farmerProfile.district_name_te)}`
+                : pick('Please complete your profile', 'దయచేసి మీ ప్రొఫైల్ పూర్తి చేయండి', 'कृपया अपनी प्रोफ़ाइल पूरी करें')}
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -101,7 +99,7 @@ export default function FarmerDashboardPage() {
                 fontSize: '0.86rem',
               }}
             >
-              <span>{lang === 'te' ? 'హోమ్ పేజీ చూడండి' : 'Home Portal'}</span>
+              <span>{pick('Home Portal', 'హోమ్ పేజీ చూడండి', 'होम पोर्टल')}</span>
               <ArrowRight size={14} />
             </Link>
             <Link
@@ -120,7 +118,7 @@ export default function FarmerDashboardPage() {
               }}
             >
               <PlusCircle size={15} />
-              <span>{lang === 'te' ? 'పంట అమ్మండి' : 'Sell Harvest'}</span>
+              <span>{pick('Sell Harvest', 'పంట అమ్మండి', 'फसल बेचें')}</span>
             </Link>
           </div>
         </div>
@@ -138,7 +136,7 @@ export default function FarmerDashboardPage() {
           <Package size={26} color="#1b7f3b" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>{t('farmer.myProducts')}</div>
           <div className="badge badge-green">
-            {stats.totalProducts} {lang === 'te' ? 'పంటలు' : 'Listings'} {stats.drafts > 0 ? `(+${stats.drafts} Draft)` : ''}
+            {stats.totalProducts} {pick('Listings', 'పంటలు', 'फसलें')} {stats.drafts > 0 ? `(+${stats.drafts} ${pick('Draft', 'డ్రాఫ్ట్', 'ड्राफ्ट')})` : ''}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('farmer.myProductsSubtitle')}</div>
         </Link>
@@ -147,7 +145,7 @@ export default function FarmerDashboardPage() {
           <CalendarClock size={26} color="#d97706" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>{t('farmer.upcomingHarvest')}</div>
           <div className="badge badge-amber">
-            {stats.upcomingHarvest} {lang === 'te' ? 'పంటలు' : 'Upcoming'}
+            {stats.upcomingHarvest} {pick('Upcoming', 'పంటలు', 'आगामी')}
           </div>
         </Link>
 
@@ -155,7 +153,7 @@ export default function FarmerDashboardPage() {
           <ShoppingBasket size={26} color="#0284c7" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>{t('farmer.availableForSale')}</div>
           <div className="badge badge-blue">
-            {stats.availableForSale} {lang === 'te' ? 'సిద్ధంగా ఉన్నాయి' : 'Ready'}
+            {stats.availableForSale} {pick('Ready', 'సిద్ధంగా ఉన్నాయి', 'तैयार')}
           </div>
         </Link>
 
@@ -163,7 +161,7 @@ export default function FarmerDashboardPage() {
           <MessageSquare size={26} color="#16a34a" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>{t('farmer.buyerEnquiries')}</div>
           <div className="badge badge-green">
-            {stats.enquiriesCount} {stats.newEnquiriesCount > 0 ? `(${stats.newEnquiriesCount} New!)` : ''}
+            {stats.enquiriesCount} {stats.newEnquiriesCount > 0 ? `(${stats.newEnquiriesCount} ${pick('New!', 'కొత్తవి!', 'नई!')})` : ''}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('farmer.buyerEnquiriesSubtitle')}</div>
         </Link>
@@ -172,7 +170,7 @@ export default function FarmerDashboardPage() {
           <UserCog size={26} color="#6b4f2a" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>{t('farmer.myProfile')}</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {lang === 'te' ? 'పొలం వివరాలు & ధృవీకరణ' : lang === 'hi' ? 'खेत विवरण और सत्यापन' : 'Farms, KYC & Privacy'}
+            {pick('Farms, KYC & Privacy', 'పొలం వివరాలు & ధృవీకరణ', 'खेत विवरण और सत्यापन')}
           </div>
         </Link>
 
@@ -183,14 +181,14 @@ export default function FarmerDashboardPage() {
         >
           <Bot size={28} color="#15803d" />
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#14532d' }}>
-            {lang === 'te' ? 'AI వ్యవసాయ సహాయకుడు' : lang === 'hi' ? 'AI कृषि सहायक' : 'AI Farming Assistant'}
+            {pick('AI Farming Assistant', 'AI వ్యవసాయ సహాయకుడు', 'AI कृषि सहायक')}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#166534' }}>
-            {lang === 'te'
-              ? 'తెగుళ్ల గుర్తింపు • ఎరువులు • వాతావరణం • వాయిస్'
-              : lang === 'hi'
-              ? 'रोग व कीट पहचान • उर्वरक • मौसम • वॉयस'
-              : 'Crop Disease • Pests • Weather • Voice'}
+            {pick(
+              'Crop Disease • Pests • Weather • Voice',
+              'తెగుళ్ల గుర్తింపు • ఎరువులు • వాతావరణం • వాయిస్',
+              'रोग व कीट पहचान • उर्वरक • मौसम • वॉयस'
+            )}
           </div>
         </Link>
 
@@ -201,14 +199,14 @@ export default function FarmerDashboardPage() {
         >
           <Store size={28} color="#1d4ed8" />
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#1e3a8a' }}>
-            {lang === 'te' ? 'వ్యవసాయ దుకాణం (Agri Store)' : lang === 'hi' ? 'कृषि इनपुट स्टोर' : 'Agricultural Store'}
+            {pick('Agricultural Store', 'వ్యవసాయ దుకాణం (Agri Store)', 'कृषि इनपुट स्टोर')}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#1e40af' }}>
-            {lang === 'te'
-              ? 'విత్తనాలు • ఎరువులు • పురుగుమందులు • పరికరాలు'
-              : lang === 'hi'
-              ? 'बीज • उर्वरक • कीटनाशक • कृषि उपकरण'
-              : 'Seeds • Fertilizers • Pesticides • Tools'}
+            {pick(
+              'Seeds • Fertilizers • Pesticides • Tools',
+              'విత్తనాలు • ఎరువులు • పురుగుమందులు • పరికరాలు',
+              'बीज • उर्वरक • कीटनाशक • कृषि उपकरण'
+            )}
           </div>
         </Link>
 
@@ -219,14 +217,14 @@ export default function FarmerDashboardPage() {
         >
           <span style={{ fontSize: 28, lineHeight: 1 }}>🐄</span>
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#92400e' }}>
-            {lang === 'te' ? 'బహుళ పశుసంపద అమ్మకం' : lang === 'hi' ? 'पशुपालन (Multiple Livestock)' : 'Multiple Livestock'}
+            {pick('Multiple Livestock', 'బహుళ పశుసంపద అమ్మకం', 'पशुपालन (Multiple Livestock)')}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#b45309' }}>
-            {lang === 'te'
-              ? 'ప్రతి ఆవు/గేదె/కోడికి వేర్వేరు ధర & ఫోటోలు'
-              : lang === 'hi'
-              ? 'प्रत्येक पशु के लिए अलग मूल्य और फोटो'
-              : 'Separate price, breed & photos per animal'}
+            {pick(
+              'Separate price, breed & photos per animal',
+              'ప్రతి ఆవు/గేదె/కోడికి వేర్వేరు ధర & ఫోటోలు',
+              'प्रत्येक पशु के लिए अलग मूल्य और फोटो'
+            )}
           </div>
         </Link>
 
@@ -237,12 +235,14 @@ export default function FarmerDashboardPage() {
         >
           <span style={{ fontSize: 28, lineHeight: 1 }}>🚜</span>
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#065f46' }}>
-            {lang === 'te' ? 'యంత్రం అద్దెకు తీసుకోండి' : 'Rent Farm Equipment'}
+            {pick('Rent Farm Equipment', 'యంత్రం అద్దెకు తీసుకోండి', 'कृषि यंत्र किराए पर लें')}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#047857' }}>
-            {lang === 'te'
-              ? 'ట్రాక్టర్లు, రోటవేటర్లు, హార్వెస్టర్లు & డ్రోన్లు'
-              : 'Book tractors, harvesters, drones & tools nearby'}
+            {pick(
+              'Book tractors, harvesters, drones & tools nearby',
+              'ట్రాక్టర్లు, రోటవేటర్లు, హార్వెస్టర్లు & డ్రోన్లు',
+              'आस-पास ट्रैक्टर, हार्वेस्टर, ड्रोन और उपकरण बुक करें'
+            )}
           </div>
         </Link>
 
@@ -253,32 +253,34 @@ export default function FarmerDashboardPage() {
         >
           <span style={{ fontSize: 28, lineHeight: 1 }}>🛠️</span>
           <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#713f12' }}>
-            {lang === 'te' ? 'యంత్రాన్ని అద్దెకు పెట్టండి' : 'List Equipment for Rent'}
+            {pick('List Equipment for Rent', 'యంత్రాన్ని అద్దెకు పెట్టండి', 'अपना यंत्र किराए पर दें')}
           </div>
           <div style={{ fontSize: '0.8rem', color: '#854d0e' }}>
-            {lang === 'te'
-              ? 'మీ వ్యవసాయ యంత్రాలతో అద్దె ఆదాయం పొందండి'
-              : 'Register machinery & earn daily/hourly income'}
+            {pick(
+              'Register machinery & earn daily/hourly income',
+              'మీ వ్యవసాయ యంత్రాలతో అద్దె ఆదాయం పొందండి',
+              'अपनी मशीनरी पंजीकृत करें और दैनिक/प्रति घंटा आय कमाएं'
+            )}
           </div>
         </Link>
 
         <Link to="/equipment-rental/owner" className="farmer-big-card">
           <span style={{ fontSize: 26, lineHeight: 1 }}>📋</span>
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>
-            {lang === 'te' ? 'యజమాని అద్దె డాష్‌బోర్డ్' : 'Equipment Owner Portal'}
+            {pick('Equipment Owner Portal', 'యజమాని అద్దె డాష్‌బోర్డ్', 'यंत्र मालिक डैशबोर्ड')}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {lang === 'te' ? 'బుకింగ్‌లు, ఆదాయం & లభ్యత' : 'Manage requests, availability & earnings'}
+            {pick('Manage requests, availability & earnings', 'బుకింగ్‌లు, ఆదాయం & లభ్యత', 'बुकिंग अनुरोध, उपलब्धता और आय प्रबंधित करें')}
           </div>
         </Link>
 
         <Link to="/equipment-rental/my-bookings" className="farmer-big-card">
           <CalendarClock size={26} color="#0284c7" />
           <div style={{ fontSize: '1rem', fontWeight: 800 }}>
-            {lang === 'te' ? 'నా యంత్ర బుకింగ్‌లు' : 'My Equipment Rentals'}
+            {pick('My Equipment Rentals', 'నా యంత్ర బుకింగ్‌లు', 'मेरी यंत्र बुकिंग')}
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            {lang === 'te' ? 'అద్దె స్థితి, హ్యాండోవర్ & రేటింగ్' : 'Track bookings, handover & reviews'}
+            {pick('Track bookings, handover & reviews', 'అద్దె స్థితి, హ్యాండోవర్ & రేటింగ్', 'किराए की स्थिति, हैंडओवर और समीक्षाएं ट्रैक करें')}
           </div>
         </Link>
       </div>
@@ -288,19 +290,19 @@ export default function FarmerDashboardPage() {
         <div className="card" style={{ marginTop: 28 }}>
           <h2 style={{ margin: '0 0 12px', fontSize: '1.25rem', fontWeight: 800 }}>
             <Sparkles size={20} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--earth-amber)' }} />
-            {lang === 'te' ? 'ప్రస్తుతం కొనుగోలుదారులకు కావాల్సిన పంటలు' : 'Active Buyer Purchase Requirements'}
+            {pick('Active Buyer Purchase Requirements', 'ప్రస్తుతం కొనుగోలుదారులకు కావాల్సిన పంటలు', 'खरीदारों की वर्तमान खरीद आवश्यकताएं')}
           </h2>
           <div className="grid-3">
             {openRequirements.map((r) => (
               <div key={r.requirement_id} className="card" style={{ background: 'var(--bg-mint)', padding: 14 }}>
                 <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>
-                  {lang === 'te' ? r.product_name_te : r.product_name_en}
+                  {pickName(r.product_name_en, r.product_name_te)}
                 </div>
                 <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                  {r.business_name} • {lang === 'te' ? r.district_name_te : r.district_name_en}
+                  {r.business_name} • {pickName(r.district_name_en, r.district_name_te)}
                 </div>
                 <div style={{ marginTop: 8, fontWeight: 700, color: 'var(--green-primary)' }}>
-                  {r.required_quantity} {lang === 'te' ? r.unit_name_te : r.unit_name_en} • ₹{r.max_price}/{r.price_unit_name_en}
+                  {r.required_quantity} {pickName(r.unit_name_en, r.unit_name_te)} • ₹{r.max_price}/{pickName(r.price_unit_name_en, r.price_unit_name_te)}
                 </div>
               </div>
             ))}

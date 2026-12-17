@@ -19,7 +19,7 @@ const registerSellerSchema = z.object({
   shopAddress: z.string().min(3).max(350),
   latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
   longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
-  preferredLanguage: z.enum(['te', 'en']).optional().default('te'),
+  preferredLanguage: z.enum(['te', 'en', 'hi']).optional().default('te'),
   licencesJson: z.string().optional().nullable(),
   // Convenience flat licence fields for simple forms
   seedLicenceNo: z.string().max(100).optional().nullable(),
@@ -173,6 +173,7 @@ async function registerSeller(req, res, next) {
         error: true,
         en: 'Please provide at least one valid agricultural licence (Seed, Fertilizer, or Pesticide).',
         te: 'దయచేసి కనీసం ఒక చెల్లుబాటు అయ్యే విత్తన/ఎరువు/పురుగుమందు లైసెన్స్ నంబర్ నమోదు చేయండి.',
+        hi: 'कृपया विक्रेता सत्यापन के लिए कम से कम एक वैध बीज/उर्वरक/कीटनाशक लाइसेंस नंबर दर्ज करें।',
         message: 'At least one regulatory licence is required for Seller verification.',
       });
     }
@@ -183,7 +184,7 @@ async function registerSeller(req, res, next) {
         `UPDATE usr_user_mst
          SET full_name = ?, role = 'AGRI_SELLER', preferred_language = ?, assigned_district_id = ?, verification_status = 'PENDING'
          WHERE user_id = ?`,
-        [data.ownerName, data.preferredLanguage, data.districtId, userId]
+        [data.ownerName, data.preferredLanguage === 'en' ? 'en' : 'te', data.districtId, userId]
       );
 
       const [existingSeller] = await conn.query(`SELECT seller_id, shop_photo_url FROM agri_seller_master WHERE user_id = ?`, [userId]);

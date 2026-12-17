@@ -10,7 +10,7 @@ import MapLocationPicker from '../../components/MapLocationPicker';
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { user } = useAuth();
   const { units, products } = useMasterData();
 
@@ -100,7 +100,7 @@ export default function ProductDetailPage() {
         },
       });
       setEnquiryOpen(false);
-      setBanner(lang === 'te' ? res.te : res.en);
+      setBanner(pick(res.en, res.te, res.hi || 'किसान को आपकी पूछताछ सफलतापूर्वक भेज दी गई है!'));
     } catch (err) {
       setError(err.message);
     }
@@ -114,11 +114,11 @@ export default function ProductDetailPage() {
       body: { listingId: listing.listing_id, category: reportForm.category, description: reportForm.description },
     });
     setReportOpen(false);
-    setBanner(lang === 'te' ? res.te : res.en);
+    setBanner(pick(res.en, res.te, res.hi || 'लिस्टिंग की रिपोर्ट सफलतापूर्वक दर्ज की गई है।'));
   };
 
   if (loading) return <div className="container" style={{ padding: 32 }}>{t('common.loading')}</div>;
-  if (!listing) return <div className="container" style={{ padding: 32 }}>{error || 'Listing not found'}</div>;
+  if (!listing) return <div className="container" style={{ padding: 32 }}>{error || pick('Listing not found', 'పంట వివరాలు కనుగొనబడలేదు', 'फसल लिस्टिंग नहीं मिली')}</div>;
 
   const prodInfo = products.find((p) => Number(p.product_id) === Number(listing.product_id));
 
@@ -148,11 +148,11 @@ export default function ProductDetailPage() {
           <div className="card">
             <h3 style={{ margin: '0 0 10px' }}>
               <MapPin size={18} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-              {lang === 'te' ? 'పొలం లొకేషన్' : 'Farm Location'}
+              {pick('Farm Location', 'పొలం లొకేషన్', 'खेत की लोकेशन')}
             </h3>
             <div style={{ marginBottom: 10, color: 'var(--text-secondary)', fontWeight: 600 }}>
-              {pick(listing.village_name_en, listing.village_name_te)}, {pick(listing.mandal_name_en, listing.mandal_name_te)},{' '}
-              {pick(listing.district_name_en, listing.district_name_te)}
+              {pickName(listing.village_name_en, listing.village_name_te)}, {pickName(listing.mandal_name_en, listing.mandal_name_te)},{' '}
+              {pickName(listing.district_name_en, listing.district_name_te)}
             </div>
             <MapLocationPicker lat={listing.latitude} lng={listing.longitude} readOnly />
           </div>
@@ -171,13 +171,13 @@ export default function ProductDetailPage() {
             </div>
 
             <h1 style={{ margin: '0 0 6px', fontSize: '1.7rem', fontWeight: 800 }}>
-              {pick(listing.product_name_en, listing.product_name_te)}
+              {pickName(listing.product_name_en, listing.product_name_te)}
             </h1>
             <div style={{ fontSize: '1.05rem', color: 'var(--text-secondary)', fontWeight: 700, marginBottom: 14 }}>
               {(listing.product_code === 'DAIRY_COW' || listing.product_code === 'BUFFALO') && (listing.variety_name_en || listing.custom_variety_text)
-                ? `${lang === 'te' ? 'జాతి (Breed): ' : 'Breed: '}`
+                ? `${pick('Breed: ', 'జాతి (Breed): ', 'नस्ल (Breed): ')}`
                 : ''}
-              {listing.variety_name_en ? pick(listing.variety_name_en, listing.variety_name_te) : listing.custom_variety_text || ''}
+              {listing.variety_name_en ? pickName(listing.variety_name_en, listing.variety_name_te) : listing.custom_variety_text || ''}
             </div>
 
             {(listing.milk_capacity_liters != null ||
@@ -189,29 +189,29 @@ export default function ProductDetailPage() {
               listing.vaccination_status) && (
               <div className="card" style={{ background: '#fffbeb', borderColor: '#f59e0b', padding: 14, marginBottom: 14 }}>
                 <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 8 }}>
-                  🐄 {lang === 'te' ? 'పశువు వివరాలు & ఆరోగ్య సమాచారం' : 'Livestock & Dairy Cattle Details'}
+                  🐄 {pick('Livestock & Dairy Cattle Details', 'పశువు వివరాలు & ఆరోగ్య సమాచారం', 'पशुधन और डेयरी मवेशी विवरण')}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: '0.94rem', color: '#78350f', fontWeight: 700 }}>
                   {listing.purpose_of_sale && (
-                    <span>🎯 {lang === 'te' ? 'ఉద్దేశ్యం:' : 'Purpose:'} {listing.purpose_of_sale.replace('_', ' ')}</span>
+                    <span>🎯 {pick('Purpose:', 'ఉద్దేశ్యం:', 'उद्देश्य:')} {listing.purpose_of_sale.replace('_', ' ')}</span>
                   )}
                   {listing.animal_age != null && (
-                    <span>📅 {lang === 'te' ? 'వయస్సు:' : 'Age:'} {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? (lang === 'te' ? 'నెలలు' : 'Months') : (lang === 'te' ? 'సం॥' : 'Years')}</span>
+                    <span>📅 {pick('Age:', 'వయస్సు:', 'उम्र:')} {listing.animal_age} {listing.animal_age_unit === 'MONTHS' ? pick('Months', 'నెలలు', 'महीने') : pick('Years', 'సం॥', 'साल')}</span>
                   )}
                   {listing.animal_gender && (
-                    <span>⚧ {lang === 'te' ? 'లింగం:' : 'Gender:'} {listing.animal_gender}</span>
+                    <span>⚧ {pick('Gender:', 'లింగం:', 'लिंग:')} {listing.animal_gender}</span>
                   )}
                   {listing.milk_capacity_liters != null && (
-                    <span>🥛 {lang === 'te' ? 'పాలు:' : 'Milk Yield:'} {listing.milk_capacity_liters} {lang === 'te' ? 'లీ/రోజు' : 'L/day'}</span>
+                    <span>🥛 {pick('Milk Yield:', 'పాలు:', 'दूध क्षमता:')} {listing.milk_capacity_liters} {pick('L/day', 'లీ/రోజు', 'लीटर/दिन')}</span>
                   )}
                   {listing.pregnancy_months != null && (
-                    <span>🤰 {lang === 'te' ? 'చూడి:' : 'Months Pregnant:'} {listing.pregnancy_months} {lang === 'te' ? 'నెలలు' : 'months'}</span>
+                    <span>🤰 {pick('Months Pregnant:', 'చూడి:', 'गर्भावस्था:')} {listing.pregnancy_months} {pick('months', 'నెలలు', 'महीने')}</span>
                   )}
                   {listing.calving_number != null && (
-                    <span>🔢 {lang === 'te' ? 'ఈత సంఖ్య:' : 'Lactation / Calving:'} {listing.calving_number}</span>
+                    <span>🔢 {pick('Lactation / Calving:', 'ఈత సంఖ్య:', 'ब्यात संख्या:')} {listing.calving_number}</span>
                   )}
                   {listing.vaccination_status && (
-                    <span>💉 {lang === 'te' ? 'టీకాలు:' : 'Vaccination:'} {listing.vaccination_status}</span>
+                    <span>💉 {pick('Vaccination:', 'టీకాలు:', 'टीकाकरण:')} {listing.vaccination_status}</span>
                   )}
                 </div>
                 {listing.health_notes && (
@@ -227,16 +227,16 @@ export default function ProductDetailPage() {
                 <div style={{ fontSize: '1.7rem', fontWeight: 800, color: 'var(--green-primary)' }}>
                   ₹{Number(listing.expected_price).toLocaleString('en-IN')}{' '}
                   <span style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>
-                    / {pick(listing.price_unit_name_en, listing.price_unit_name_te)}
+                    / {pickName(listing.price_unit_name_en, listing.price_unit_name_te)}
                   </span>
                 </div>
                 {Boolean(listing.price_negotiable) && (
-                  <span className="badge badge-green">{lang === 'te' ? 'ధర చర్చించవచ్చు' : 'Price Negotiable'}</span>
+                  <span className="badge badge-green">{pick('Price Negotiable', 'ధర చర్చించవచ్చు', 'कीमत मोलभाव योग्य')}</span>
                 )}
               </div>
               {prodInfo?.market_price_min && (
                 <div style={{ marginTop: 6, fontSize: '0.92rem', color: 'var(--earth-amber)', fontWeight: 700 }}>
-                  📊 {lang === 'te' ? 'నేటి మార్కెట్ ధర' : "Today's Market Price"} ({pick(prodInfo.mandi_name_en, prodInfo.mandi_name_te)}):{' '}
+                  📊 {pick("Today's Market Price", 'నేటి మార్కెట్ ధర', 'आज का बाज़ार भाव')} ({pickName(prodInfo.mandi_name_en, prodInfo.mandi_name_te)}):{' '}
                   ₹{Number(prodInfo.market_price_min).toLocaleString('en-IN')} – ₹{Number(prodInfo.market_price_max).toLocaleString('en-IN')}
                 </div>
               )}
@@ -245,21 +245,21 @@ export default function ProductDetailPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '1rem' }}>
               <div>
                 <Package size={18} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--green-primary)' }} />
-                <strong>{lang === 'te' ? 'అందుబాటులో ఉన్నది:' : 'Available Quantity:'}</strong>{' '}
-                {listing.available_quantity} {pick(listing.unit_name_en, listing.unit_name_te)}
+                <strong>{pick('Available Quantity:', 'అందుబాటులో ఉన్నది:', 'उपलब्ध मात्रा:')}</strong>{' '}
+                {listing.available_quantity} {pickName(listing.unit_name_en, listing.unit_name_te)}
               </div>
               <div>
                 <Calendar size={18} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--sky-blue)' }} />
-                <strong>{lang === 'te' ? 'కోత తేదీ:' : 'Expected Harvest Date:'}</strong> {listing.expected_harvest_date}
+                <strong>{pick('Expected Harvest Date:', 'కోత తేదీ:', 'अनुमानित कटाई तिथि:')}</strong> {listing.expected_harvest_date}
               </div>
               <div>
                 <BadgeCheck size={18} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--earth-amber)' }} />
-                <strong>{lang === 'te' ? 'నాణ్యత గ్రేడ్:' : 'Quality Grade:'}</strong>{' '}
-                {pick(listing.grade_name_en, listing.grade_name_te)}
+                <strong>{pick('Quality Grade:', 'నాణ్యత గ్రేడ్:', 'गुणवत्ता ग्रेड:')}</strong>{' '}
+                {pickName(listing.grade_name_en, listing.grade_name_te)}
               </div>
               <div>
                 <Truck size={18} style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--earth-brown)' }} />
-                <strong>{lang === 'te' ? 'డెలివరీ:' : 'Delivery Option:'}</strong> {listing.delivery_option.replace('_', ' ')}
+                <strong>{pick('Delivery Option:', 'డెలివరీ:', 'डिलीवरी विकल्प:')}</strong> {listing.delivery_option.replace('_', ' ')}
               </div>
             </div>
 
@@ -279,7 +279,7 @@ export default function ProductDetailPage() {
 
           {/* Farmer Info & Prominent Action Buttons */}
           <div className="card">
-            <h3 style={{ margin: '0 0 8px' }}>{lang === 'te' ? 'రైతు వివరాలు' : 'Farmer Information'}</h3>
+            <h3 style={{ margin: '0 0 8px' }}>{pick('Farmer Information', 'రైతు వివరాలు', 'किसान की जानकारी')}</h3>
             <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>{listing.farmer_name}</div>
             <div style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: 14 }}>
               {listing.farmer_category} {listing.fpo_or_coop_name ? `(${listing.fpo_or_coop_name})` : ''} •{' '}
@@ -321,24 +321,24 @@ export default function ProductDetailPage() {
             <h2 style={{ margin: '0 0 14px' }}>{t('buyer.sendEnquiry')}</h2>
             <div className="input-group">
               <label className="input-label">
-                {lang === 'te' ? 'కావాల్సిన పరిమాణం (ఐచ్ఛికం)' : 'Requested Quantity (Optional)'}
+                {pick('Requested Quantity (Optional)', 'కావాల్సిన పరిమాణం (ఐచ్ఛికం)', 'आवश्यक मात्रा (वैकल्पिक)')}
               </label>
               <input
                 type="number"
                 step="0.5"
                 min="0"
                 className="input-control"
-                placeholder={lang === 'te' ? 'తెలియకపోతే ఖాళీగా ఉంచండి' : 'Leave blank if you want to discuss directly'}
+                placeholder={pick('Leave blank if you want to discuss directly', 'తెలియకపోతే ఖాళీగా ఉంచండి', 'सीधे बात करनी हो तो खाली छोड़ें')}
                 value={enquiryForm.requestedQuantity}
                 onChange={(e) => setEnquiryForm({ ...enquiryForm, requestedQuantity: e.target.value })}
               />
             </div>
             <div className="input-group">
-              <label className="input-label">{lang === 'te' ? 'ఆఫర్ ధర (₹)' : 'Offered Price (₹)'}</label>
+              <label className="input-label">{pick('Offered Price (₹)', 'ఆఫర్ ధర (₹)', 'प्रस्तावित कीमत (₹)')}</label>
               <input type="number" className="input-control" value={enquiryForm.offeredPrice} onChange={(e) => setEnquiryForm({ ...enquiryForm, offeredPrice: e.target.value })} />
             </div>
             <div className="input-group">
-              <label className="input-label">{lang === 'te' ? 'సందేశం' : 'Message to Farmer'}</label>
+              <label className="input-label">{pick('Message to Farmer', 'సందేశం', 'किसान के लिए संदेश')}</label>
               <textarea rows={3} className="input-control" value={enquiryForm.messageText} onChange={(e) => setEnquiryForm({ ...enquiryForm, messageText: e.target.value })} />
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
@@ -355,17 +355,17 @@ export default function ProductDetailPage() {
           <form onSubmit={handleReport} className="card" style={{ width: '100%', maxWidth: 440 }}>
             <h2 style={{ margin: '0 0 14px' }}>{t('buyer.reportListing')}</h2>
             <div className="input-group">
-              <label className="input-label">Reason</label>
+              <label className="input-label">{pick('Reason', 'కారణం', 'कारण')}</label>
               <select className="input-control" value={reportForm.category} onChange={(e) => setReportForm({ ...reportForm, category: e.target.value })}>
-                <option value="PRICE_MISMATCH">Price Mismatch</option>
-                <option value="QUALITY_ISSUE">Quality Issue</option>
-                <option value="FAKE_LISTING">Fake Listing</option>
-                <option value="SPAM">Spam</option>
-                <option value="OTHER">Other</option>
+                <option value="PRICE_MISMATCH">{pick('Price Mismatch', 'ధర తేడా', 'कीमत में अंतर')}</option>
+                <option value="QUALITY_ISSUE">{pick('Quality Issue', 'నాణ్యత సమస్య', 'गुणवत्ता की समस्या')}</option>
+                <option value="FAKE_LISTING">{pick('Fake Listing', 'నకిలీ ప్రకటన', 'नकली लिस्टिंग')}</option>
+                <option value="SPAM">{pick('Spam', 'స్పామ్', 'स्पैम')}</option>
+                <option value="OTHER">{pick('Other', 'ఇతర కారణం', 'अन्य')}</option>
               </select>
             </div>
             <div className="input-group">
-              <label className="input-label">Details</label>
+              <label className="input-label">{pick('Details', 'వివరాలు', 'विवरण')}</label>
               <textarea required rows={3} className="input-control" value={reportForm.description} onChange={(e) => setReportForm({ ...reportForm, description: e.target.value })} />
             </div>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>

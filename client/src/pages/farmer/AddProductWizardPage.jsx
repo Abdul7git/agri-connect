@@ -26,59 +26,104 @@ const DRAFT_STORAGE_KEY = 'agriconnect_farmer_wizard_draft_v2';
 
 const EXTRA_CROPS_BY_CATEGORY = {
   SPICES: [
-    { en: 'Garlic', te: 'వెల్లుల్లి' },
-    { en: 'Fenugreek', te: 'మెంతులు' },
-    { en: 'Tamarind', te: 'చింతపండు' },
-    { en: 'Black Pepper', te: 'మిరియాలు' },
+    { en: 'Garlic', te: 'వెల్లుల్లి', hi: 'लहसुन' },
+    { en: 'Fenugreek', te: 'మెంతులు', hi: 'मेथी' },
+    { en: 'Tamarind', te: 'చింతపండు', hi: 'इमली' },
+    { en: 'Black Pepper', te: 'మిరియాలు', hi: 'काली मिर्च' },
   ],
   GRAINS: [
-    { en: 'Jowar (Sorghum)', te: 'జొన్నలు' },
-    { en: 'Foxtail Millet', te: 'కొర్రలు' },
-    { en: 'Pearl Millet', te: 'సజ్జలు' },
-    { en: 'Finger Millet (Ragi)', te: 'రాగులు' },
+    { en: 'Jowar (Sorghum)', te: 'జొన్నలు', hi: 'ज्वार' },
+    { en: 'Foxtail Millet', te: 'కొర్రలు', hi: 'कंगनी (काकुन)' },
+    { en: 'Pearl Millet', te: 'సజ్జలు', hi: 'बाजरा' },
+    { en: 'Finger Millet (Ragi)', te: 'రాగులు', hi: 'रागी (मडुआ)' },
   ],
   PULSES: [
-    { en: 'Horse Gram', te: 'ఉలవలు' },
-    { en: 'Cowpea', te: 'అలసందలు' },
-    { en: 'Soybean', te: 'సోయాబీన్' },
+    { en: 'Horse Gram', te: 'ఉలవలు', hi: 'कुलथी दाल' },
+    { en: 'Cowpea', te: 'అలసందలు', hi: 'लोबिया' },
+    { en: 'Soybean', te: 'సోయాబీన్', hi: 'सोयाबीन' },
   ],
   COMMERCIAL: [
-    { en: 'Sesame', te: 'నువ్వులు' },
-    { en: 'Sunflower', te: 'పొద్దుతిరుగుడు' },
-    { en: 'Castor', te: 'ఆముదం' },
-    { en: 'Tobacco', te: 'పొగాకు' },
+    { en: 'Sesame', te: 'నువ్వులు', hi: 'तिल' },
+    { en: 'Sunflower', te: 'పొద్దుతిరుగుడు', hi: 'सूरजमुखी' },
+    { en: 'Castor', te: 'ఆముదం', hi: 'अरंडी' },
+    { en: 'Tobacco', te: 'పొగాకు', hi: 'तंबाकू' },
   ],
   VEGETABLES: [
-    { en: 'Cabbage', te: 'క్యాబేజీ' },
-    { en: 'Cauliflower', te: 'కాలీఫ్లవర్' },
-    { en: 'Bitter Gourd', te: 'కాకరకాయ' },
-    { en: 'Cucumber', te: 'దోసకాయ' },
-    { en: 'Beans (Chikkudu)', te: 'చిక్కుడు' },
-    { en: 'Carrot', te: 'క్యారెట్' },
-    { en: 'Spinach / Leafy Greens', te: 'ఆకుకూరలు / పాలకూర' },
-    { en: 'Ivy Gourd (Dondakaya)', te: 'దొండకాయ' },
-    { en: 'Pumpkin', te: 'గుమ్మడికాయ' },
-    { en: 'Radish', te: 'ముల్లంగి' },
+    { en: 'Cabbage', te: 'క్యాబేజీ', hi: 'पत्तागोभी' },
+    { en: 'Cauliflower', te: 'కాలీఫ్లవర్', hi: 'फूलगोभी' },
+    { en: 'Bitter Gourd', te: 'కాకరకాయ', hi: 'करेला' },
+    { en: 'Cucumber', te: 'దోసకాయ', hi: 'खीरा' },
+    { en: 'Beans (Chikkudu)', te: 'చిక్కుడు', hi: 'सेम की फली' },
+    { en: 'Carrot', te: 'క్యారెట్', hi: 'गाजर' },
+    { en: 'Spinach / Leafy Greens', te: 'ఆకుకూరలు / పాలకూర', hi: 'पालक / हरी पत्तेदार सब्ज़ियाँ' },
+    { en: 'Ivy Gourd (Dondakaya)', te: 'దొండకాయ', hi: 'कुंदरू' },
+    { en: 'Pumpkin', te: 'గుమ్మడికాయ', hi: 'कद्दू' },
+    { en: 'Radish', te: 'ముల్లంగి', hi: 'मूली' },
   ],
   FRUITS: [
-    { en: 'Pomegranate', te: 'దానిమ్మ' },
-    { en: 'Sapota', te: 'సపోటా' },
-    { en: 'Lemon', te: 'నిమ్మకాయ' },
-    { en: 'Mosambi (Sweet Lime)', te: 'బత్తాయి' },
-    { en: 'Custard Apple', te: 'సీతాఫలం' },
-    { en: 'Cashew', te: 'జీడిమామిడి' },
+    { en: 'Pomegranate', te: 'దానిమ్మ', hi: 'अनार' },
+    { en: 'Sapota', te: 'సపోటా', hi: 'चीकू' },
+    { en: 'Lemon', te: 'నిమ్మకాయ', hi: 'नींबू' },
+    { en: 'Mosambi (Sweet Lime)', te: 'బత్తాయి', hi: 'मौसंबी' },
+    { en: 'Custard Apple', te: 'సీతాఫలం', hi: 'सीताफल (शरीफा)' },
+    { en: 'Cashew', te: 'జీడిమామిడి', hi: 'काजू' },
   ],
 };
 
 const STANDARD_VARIETIES = [
-  { value: 'నాటు రకం (Desi)', en: 'Desi / Local Variety', te: 'నాటు రకం (Desi)' },
-  { value: 'హైబ్రిడ్ (Hybrid)', en: 'Hybrid Variety', te: 'హైబ్రిడ్ (Hybrid)' },
-  { value: 'సేంద్రియ (Organic)', en: 'Organic / Natural', te: 'సేంద్రియ (Organic)' },
-  { value: 'ఎగుమతి రకం (Export Grade)', en: 'Export Quality', te: 'ఎగుమతి రకం (Export)' },
+  { value: 'నాటు రకం (Desi)', en: 'Desi / Local Variety', te: 'నాటు రకం (Desi)', hi: 'देसी / स्थानीय किस्म' },
+  { value: 'హైబ్రిడ్ (Hybrid)', en: 'Hybrid Variety', te: 'హైబ్రిడ్ (Hybrid)', hi: 'हाइब्रिड किस्म' },
+  { value: 'సేంద్రియ (Organic)', en: 'Organic / Natural', te: 'సేంద్రియ (Organic)', hi: 'जैविक / प्राकृतिक' },
+  { value: 'ఎగుమతి రకం (Export Grade)', en: 'Export Quality', te: 'ఎగుమతి రకం (Export)', hi: 'निर्यात गुणवत्ता (Export)' },
 ];
 
+const CATEGORY_DESC_HI = {
+  SPICES: 'गुंटूर मिर्च, हल्दी और सुगंधित मसाले',
+  GRAINS: 'सोना मसूरी, स्वर्णा धान, मक्का और मोटे अनाज',
+  PULSES: 'उड़द, मूंग, चना और अरहर दाल',
+  COMMERCIAL: 'कपास, मूंगफली और गन्ना',
+  VEGETABLES: 'ताज़ा टमाटर, बैंगन, भिंडी और प्याज',
+  FRUITS: 'केला, आम, नारियल और पपीता',
+  LIVESTOCK: 'दुधारू गायें, मुर्रा भैंस, बकरी, भेड़ और मुर्गी',
+};
+
+const MANDI_HI_BY_CODE = {
+  RED_CHILLI: 'गुंटूर मिर्च मंडी',
+  TURMERIC: 'दुग्गिराला बाज़ार',
+  GINGER: 'विजयवाड़ा रैतु मंडी',
+  CORIANDER: 'गुंटूर मसाला मंडी',
+  PADDY: 'गुडीवाड़ा धान मंडी',
+  MAIZE: 'तेनाली अनाज मंडी',
+  BLACK_GRAM: 'तेनाली दाल मंडी',
+  BENGAL_GRAM: 'परचूर मंडी',
+  GREEN_GRAM: 'कृष्णा डेल्टा मंडी',
+  RED_GRAM: 'गुंटूर मंडी',
+  COTTON: 'गुंटूर कपास मंडी',
+  GROUNDNUT: 'अड्डंकी मंडी',
+  SUGARCANE: 'वुय्युरु शुगर ज़ोन',
+  TOMATO: 'विजयवाड़ा सब्ज़ी मंडी',
+  OKRA: 'तेनाली सब्ज़ी मंडी',
+  BRINJAL: 'गुंटूर रैतु बाज़ार',
+  ONION: 'विजयवाड़ा प्याज़ मंडी',
+  GREEN_CHILLI: 'गुंटूर सब्ज़ी मंडी',
+  BOTTLE_GOURD: 'स्थानीय रैतु बाज़ार',
+  RIDGE_GOURD: 'स्थानीय रैतु बाज़ार',
+  DRUMSTICK: 'गुंटूर सब्ज़ी मंडी',
+  BANANA: 'अवनिगड्डा केला मंडी',
+  MANGO: 'नुज़वीड / कृष्णा क्षेत्र',
+  PAPAYA: 'बापटला फल मंडी',
+  GUAVA: 'तेनाली फल मंडी',
+  COCONUT: 'रेपल्ले तटीय बाज़ार',
+  WATERMELON: 'चिराला फल मंडी',
+  DAIRY_COW: 'गुंटूर पशु हाट',
+  BUFFALO: 'गुडीवाड़ा भैंस बाज़ार',
+  GOAT: 'तेनाली बकरी मंडी',
+  SHEEP: 'नेल्लोर भेड़ बाज़ार',
+  POULTRY: 'स्थानीय मुर्गी बाज़ार',
+};
+
 export default function AddProductWizardPage() {
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { farmerProfile } = useAuth();
   const { categories, products, varieties, units, grades, districts, mandals, villages, reloadMaster } = useMasterData();
   const navigate = useNavigate();
@@ -213,14 +258,20 @@ export default function AddProductWizardPage() {
         priceUnitId: matched.default_unit_id ? String(matched.default_unit_id) : prev.priceUnitId,
       }));
       setInfo(
-        lang === 'te'
-          ? `వాయిస్ గుర్తించబడింది: ${matched.product_name_te}`
-          : `Voice matched crop: ${matched.product_name_en}`
+        pick(
+          `Voice matched crop: ${matched.product_name_en}`,
+          `వాయిస్ గుర్తించబడింది: ${matched.product_name_te}`,
+          `आवाज़ से फसल मिली: ${pickName(matched.product_name_en, matched.product_name_te)}`
+        )
       );
     } else {
       setForm((prev) => ({ ...prev, voiceNoteTranscript: transcript, descriptionText: transcript }));
       setInfo(
-        lang === 'te' ? `మీరు చెప్పింది నమోదైంది: "${transcript}"` : `Captured voice note: "${transcript}"`
+        pick(
+          `Captured voice note: "${transcript}"`,
+          `మీరు చెప్పింది నమోదైంది: "${transcript}"`,
+          `आपकी आवाज़ नोट दर्ज हुई: "${transcript}"`
+        )
       );
     }
   };
@@ -250,16 +301,20 @@ export default function AddProductWizardPage() {
 
   const validateStep1 = (isDraft = false) => {
     if (!form.categoryId) {
-      return lang === 'te' ? 'దయచేసి పంట వర్గం (Category) ఎంచుకోండి.' : 'Please select a Category.';
+      return pick('Please select a Category.', 'దయచేసి పంట వర్గం (Category) ఎంచుకోండి.', 'कृपया फसल श्रेणी चुनें।');
     }
     if (!hasCropSelected) {
-      return lang === 'te' ? 'దయచేసి పంటను ఎంచుకోండి లేదా పేరు నమోదు చేయండి.' : 'Please select a Crop or enter custom crop name.';
+      return pick(
+        'Please select a Crop or enter custom crop name.',
+        'దయచేసి పంటను ఎంచుకోండి లేదా పేరు నమోదు చేయండి.',
+        'कृपया कोई फसल चुनें या फसल का नाम दर्ज करें।'
+      );
     }
     if (!isDraft && (!form.totalQuantity || Number(form.totalQuantity) <= 0)) {
-      return lang === 'te' ? 'దయచేసి పంట పరిమాణం నమోదు చేయండి.' : 'Please enter Quantity.';
+      return pick('Please enter Quantity.', 'దయచేసి పంట పరిమాణం నమోదు చేయండి.', 'कृपया मात्रा दर्ज करें।');
     }
     if (!isDraft && (!form.expectedPrice || Number(form.expectedPrice) <= 0)) {
-      return lang === 'te' ? 'దయచేసి ధర (₹) నమోదు చేయండి.' : 'Please enter Asking Price (₹).';
+      return pick('Please enter Asking Price (₹).', 'దయచేసి ధర (₹) నమోదు చేయండి.', 'कृपया अपेक्षित कीमत (₹) दर्ज करें।');
     }
     return null;
   };
@@ -288,7 +343,13 @@ export default function AddProductWizardPage() {
       return;
     }
     if (!isDraft && (!form.districtId || !form.mandalId || !form.villageId)) {
-      setError(lang === 'te' ? 'దయచేసి జిల్లా, మండలం మరియు గ్రామం ఎంచుకోండి.' : 'Please select District, Mandal, and Village.');
+      setError(
+        pick(
+          'Please select District, Mandal, and Village.',
+          'దయచేసి జిల్లా, మండలం మరియు గ్రామం ఎంచుకోండి.',
+          'कृपया जिला, मंडल और गाँव चुनें।'
+        )
+      );
       return;
     }
 
@@ -327,11 +388,17 @@ export default function AddProductWizardPage() {
       navigate('/farmer/products', {
         state: {
           banner:
-            (lang === 'te' ? res.te : res.en) +
+            pick(
+              res.en,
+              res.te,
+              res.hi || (isDraft ? 'फसल ड्राफ्ट के रूप में सहेजी गई।' : 'आपकी फसल सफलतापूर्वक प्रकाशित हो गई!')
+            ) +
             (res.matchedBuyersCount > 0
-              ? lang === 'te'
-                ? ` (${res.matchedBuyersCount} కొనుగోలుదారులకు సమాచారం పంపబడింది!)`
-                : ` (${res.matchedBuyersCount} matching buyers notified!)`
+              ? pick(
+                  ` (${res.matchedBuyersCount} matching buyers notified!)`,
+                  ` (${res.matchedBuyersCount} కొనుగోలుదారులకు సమాచారం పంపబడింది!)`,
+                  ` (${res.matchedBuyersCount} उपयुक्त खरीदारों को सूचना भेजी गई!)`
+                )
               : ''),
         },
       });
@@ -351,14 +418,16 @@ export default function AddProductWizardPage() {
   const marketUnitCode = selectedProduct?.market_price_unit_code || 'QUINTAL';
   const marketUnitObj = units.find((u) => u.unit_code === marketUnitCode) || units[0];
   const mandiLabel = selectedProduct
-    ? pick(selectedProduct.mandi_name_en, selectedProduct.mandi_name_te)
-    : lang === 'te'
-    ? 'ప్రాంతీయ మార్కెట్'
-    : 'Regional Mandi';
+    ? pickName(
+        selectedProduct.mandi_name_en,
+        selectedProduct.mandi_name_te,
+        MANDI_HI_BY_CODE[selectedProduct.product_code]
+      )
+    : pick('Regional Mandi', 'ప్రాంతీయ మార్కెట్', 'क्षेत्रीय मंडी');
 
   const stepsMeta = [
-    { num: 1, label: lang === 'te' ? 'పంట & ధర వివరాలు' : 'Crop & Price Details' },
-    { num: 2, label: lang === 'te' ? 'కోత, ఫోటోలు & ప్రచురణ' : 'Harvest, Photos & Publish' },
+    { num: 1, label: pick('Crop & Price Details', 'పంట & ధర వివరాలు', 'फसल और कीमत विवरण') },
+    { num: 2, label: pick('Harvest, Photos & Publish', 'కోత, ఫోటోలు & ప్రచురణ', 'कटाई, फ़ोटो और प्रकाशन') },
   ];
 
   const radioPillStyle = (active) => ({
@@ -408,12 +477,14 @@ export default function AddProductWizardPage() {
           </div>
           <div>
             <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#111827' }}>
-              {lang === 'te' ? 'అమ్మకానికి మీ పంటను నమోదు చేయండి' : 'List Your Produce for Sale'}
+              {pick('List Your Produce for Sale', 'అమ్మకానికి మీ పంటను నమోదు చేయండి', 'बिक्री के लिए अपनी फसल दर्ज करें')}
             </h1>
             <p style={{ margin: '2px 0 0', fontSize: '0.92rem', color: '#4b5563' }}>
-              {lang === 'te'
-                ? 'వర్గం & పంట వివరాలు ఎంచుకుని 2 సులభ దశల్లో ప్రచురించండి.'
-                : 'Select category, enter crop & price details, and publish in 2 quick steps.'}
+              {pick(
+                'Select category, enter crop & price details, and publish in 2 quick steps.',
+                'వర్గం & పంట వివరాలు ఎంచుకుని 2 సులభ దశల్లో ప్రచురించండి.',
+                'श्रेणी चुनें, फसल और कीमत विवरण भरें और 2 आसान चरणों में प्रकाशित करें।'
+              )}
             </p>
           </div>
         </div>
@@ -527,13 +598,13 @@ export default function AddProductWizardPage() {
               marginBottom: 16,
             }}
           >
-            {lang === 'te' ? 'పంట వర్గం, పరిమాణం & ధర వివరాలు' : 'Crop, Quantity & Price Details'}
+            {pick('Crop, Quantity & Price Details', 'పంట వర్గం, పరిమాణం & ధర వివరాలు', 'फसल श्रेणी, मात्रा और कीमत विवरण')}
           </div>
 
           {/* Category Cards Grid (bigger, easier-to-tap cards; Livestock opens 2-step Livestock flow) */}
           <div style={{ marginBottom: 20 }}>
             <label className="input-label" style={{ display: 'block', marginBottom: 10 }}>
-              {lang === 'te' ? '1. పంట వర్గం ఎంచుకోండి' : '1. Select Category'} <span style={{ color: '#dc2626' }}>*</span>
+              {pick('1. Select Category', '1. పంట వర్గం ఎంచుకోండి', '1. फसल श्रेणी चुनें')} <span style={{ color: '#dc2626' }}>*</span>
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))', gap: 12 }}>
               {categories.map((cat) => {
@@ -585,11 +656,11 @@ export default function AddProductWizardPage() {
                     />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontWeight: 800, fontSize: '1rem', lineHeight: 1.2 }}>
-                        {pick(cat.category_name_en, cat.category_name_te)}
+                        {pickName(cat.category_name_en, cat.category_name_te)}
                         {cat.category_code === 'LIVESTOCK' ? ' →' : ''}
                       </div>
                       <div style={{ fontSize: '0.76rem', color: '#4b5563', marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {pick(cat.description_en, cat.description_te)}
+                        {pick(cat.description_en, cat.description_te, CATEGORY_DESC_HI[cat.category_code])}
                       </div>
                     </div>
                   </button>
@@ -602,7 +673,7 @@ export default function AddProductWizardPage() {
           <div className="grid-2" style={{ gap: 18, marginBottom: 16 }}>
             <div>
               <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                {lang === 'te' ? 'పంట / ఉత్పత్తి' : 'Crop / Produce'} <span style={{ color: '#dc2626' }}>*</span>
+                {pick('Crop / Produce', 'పంట / ఉత్పత్తి', 'फसल / उपज')} <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <select
                 className="input-control"
@@ -637,13 +708,13 @@ export default function AddProductWizardPage() {
                   });
                 }}
               >
-                <option value="">{lang === 'te' ? '-- పంటను ఎంచుకోండి --' : '-- Select Crop / Produce --'}</option>
+                <option value="">{pick('-- Select Crop / Produce --', '-- పంటను ఎంచుకోండి --', '-- फसल / उपज चुनें --')}</option>
                 {categoryProducts.map((p) => (
                   <option key={p.product_id} value={p.product_id}>
-                    {pick(p.product_name_en, p.product_name_te)}
+                    {pickName(p.product_name_en, p.product_name_te)}
                   </option>
                 ))}
-                <option value="__OTHER__">➕ {lang === 'te' ? 'ఇతర పంట జతచేయండి' : 'Add Other Crop'}</option>
+                <option value="__OTHER__">➕ {pick('Add Other Crop', 'ఇతర పంట జతచేయండి', 'अन्य फसल जोड़ें')}</option>
               </select>
 
               {form.isOtherCrop && (
@@ -660,22 +731,22 @@ export default function AddProductWizardPage() {
                       }
                     }}
                   >
-                    <option value="">{lang === 'te' ? '-- కొత్త పంట ఎంచుకోండి --' : '-- Choose Extra Crop --'}</option>
+                    <option value="">{pick('-- Choose Extra Crop --', '-- కొత్త పంట ఎంచుకోండి --', '-- अतिरिक्त फसल चुनें --')}</option>
                     {(EXTRA_CROPS_BY_CATEGORY[selectedCategory?.category_code] || EXTRA_CROPS_BY_CATEGORY.VEGETABLES).map((c) => {
                       const label = `${c.te} (${c.en})`;
                       return (
                         <option key={c.en} value={label}>
-                          {pick(c.en, c.te)}
+                          {pick(c.en, c.te, c.hi)}
                         </option>
                       );
                     })}
-                    <option value="CUSTOM">{lang === 'te' ? '➕ పేరు టైప్ చేయండి' : '➕ Type Custom Crop Name'}</option>
+                    <option value="CUSTOM">{pick('➕ Type Custom Crop Name', '➕ పేరు టైప్ చేయండి', '➕ अन्य फसल का नाम लिखें')}</option>
                   </select>
                   {form.otherCropSelection === 'CUSTOM' && (
                     <input
                       type="text"
                       className="input-control"
-                      placeholder={lang === 'te' ? 'పంట పేరు రాయండి...' : 'Type crop name...'}
+                      placeholder={pick('Type crop name...', 'పంట పేరు రాయండి...', 'फसल का नाम लिखें...')}
                       value={form.customProductName || ''}
                       onChange={(e) => setForm({ ...form, customProductName: e.target.value })}
                     />
@@ -686,7 +757,7 @@ export default function AddProductWizardPage() {
 
             <div>
               <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                {lang === 'te' ? 'రకం (Variety)' : 'Variety'}
+                {pick('Variety', 'రకం (Variety)', 'किस्म (Variety)')}
               </label>
               <select
                 className="input-control"
@@ -710,18 +781,18 @@ export default function AddProductWizardPage() {
                   }
                 }}
               >
-                <option value="">{lang === 'te' ? '-- రకం ఎంచుకోండి --' : '-- Select Variety --'}</option>
+                <option value="">{pick('-- Select Variety --', '-- రకం ఎంచుకోండి --', '-- किस्म चुनें --')}</option>
                 {productVarieties.map((vr) => (
                   <option key={vr.variety_id} value={vr.variety_id}>
-                    {pick(vr.variety_name_en, vr.variety_name_te)}
+                    {pickName(vr.variety_name_en, vr.variety_name_te)}
                   </option>
                 ))}
                 {STANDARD_VARIETIES.map((sv) => (
                   <option key={sv.value} value={`STD:${sv.value}`}>
-                    {pick(sv.en, sv.te)}
+                    {pick(sv.en, sv.te, sv.hi)}
                   </option>
                 ))}
-                <option value="OTHER">{lang === 'te' ? '➕ ఇతర రకం (టైప్ చేయండి)' : '➕ Other Variety (Type Custom)'}</option>
+                <option value="OTHER">{pick('➕ Other Variety (Type Custom)', '➕ ఇతర రకం (టైప్ చేయండి)', '➕ अन्य किस्म (स्वयं लिखें)')}</option>
               </select>
 
               {form.isOtherVariety && (
@@ -729,7 +800,7 @@ export default function AddProductWizardPage() {
                   type="text"
                   className="input-control"
                   style={{ marginTop: 8 }}
-                  placeholder={lang === 'te' ? 'రకం పేరు రాయండి...' : 'Enter custom variety'}
+                  placeholder={pick('Enter custom variety', 'రకం పేరు రాయండి...', 'किस्म का नाम दर्ज करें...')}
                   value={form.customVarietyText || ''}
                   onChange={(e) => setForm({ ...form, customVarietyText: e.target.value, varietyId: '' })}
                 />
@@ -755,12 +826,12 @@ export default function AddProductWizardPage() {
             >
               <div>
                 <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                  📊 {lang === 'te' ? `నేటి మార్కెట్ ధర (${mandiLabel})` : `Today's Market Price (${mandiLabel})`}
+                  📊 {pick(`Today's Market Price (${mandiLabel})`, `నేటి మార్కెట్ ధర (${mandiLabel})`, `आज का मंडी भाव (${mandiLabel})`)}
                 </div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--green-primary)' }}>
                   ₹{Number(marketMin).toLocaleString('en-IN')} – ₹{Number(marketMax).toLocaleString('en-IN')}{' '}
                   <span style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                    / {pick(marketUnitObj?.unit_name_en, marketUnitObj?.unit_name_te)} • Avg ₹{Number(marketAvg).toLocaleString('en-IN')}
+                    / {pickName(marketUnitObj?.unit_name_en, marketUnitObj?.unit_name_te)} • {pick('Avg', 'సగటు', 'औसत')} ₹{Number(marketAvg).toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
@@ -776,9 +847,11 @@ export default function AddProductWizardPage() {
                   })
                 }
               >
-                {lang === 'te'
-                  ? `సగటు ధర వేయండి (₹${Number(marketAvg).toLocaleString('en-IN')})`
-                  : `Use Market Avg (₹${Number(marketAvg).toLocaleString('en-IN')})`}
+                {pick(
+                  `Use Market Avg (₹${Number(marketAvg).toLocaleString('en-IN')})`,
+                  `సగటు ధర వేయండి (₹${Number(marketAvg).toLocaleString('en-IN')})`,
+                  `बाज़ार औसत भाव चुनें (₹${Number(marketAvg).toLocaleString('en-IN')})`
+                )}
               </button>
             </div>
           )}
@@ -787,7 +860,7 @@ export default function AddProductWizardPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr)', gap: 16, marginBottom: 16 }}>
             <div>
               <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                {lang === 'te' ? 'పరిమాణం (Quantity)' : 'Quantity'} <span style={{ color: '#dc2626' }}>*</span>
+                {pick('Quantity', 'పరిమాణం (Quantity)', 'मात्रा (Quantity)')} <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '0.9fr 1.1fr', gap: 8 }}>
                 <input
@@ -806,7 +879,7 @@ export default function AddProductWizardPage() {
                 >
                   {unitOptions.map((u) => (
                     <option key={u.unit_id} value={u.unit_id}>
-                      {pick(u.unit_name_en, u.unit_name_te)}
+                      {pickName(u.unit_name_en, u.unit_name_te)}
                     </option>
                   ))}
                 </select>
@@ -815,7 +888,7 @@ export default function AddProductWizardPage() {
 
             <div>
               <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                {lang === 'te' ? 'ధర (₹)' : 'Asking Price'} <span style={{ color: '#dc2626' }}>*</span>
+                {pick('Asking Price', 'ధర (₹)', 'अपेक्षित कीमत (₹)')} <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <div style={{ position: 'relative' }}>
@@ -848,7 +921,7 @@ export default function AddProductWizardPage() {
                 >
                   {unitOptions.map((u) => (
                     <option key={u.unit_id} value={u.unit_id}>
-                      / {pick(u.unit_name_en, u.unit_name_te)}
+                      / {pickName(u.unit_name_en, u.unit_name_te)}
                     </option>
                   ))}
                 </select>
@@ -857,7 +930,7 @@ export default function AddProductWizardPage() {
 
             <div>
               <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-                {lang === 'te' ? 'నాణ్యత గ్రేడ్' : 'Quality Grade'} <span style={{ color: '#dc2626' }}>*</span>
+                {pick('Quality Grade', 'నాణ్యత గ్రేడ్', 'गुणवत्ता ग्रेड')} <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <select
                 className="input-control"
@@ -866,7 +939,7 @@ export default function AddProductWizardPage() {
               >
                 {grades.map((g) => (
                   <option key={g.grade_id} value={g.grade_id}>
-                    {pick(g.grade_name_en, g.grade_name_te)}
+                    {pickName(g.grade_name_en, g.grade_name_te)}
                   </option>
                 ))}
               </select>
@@ -876,7 +949,7 @@ export default function AddProductWizardPage() {
           {/* Row 3: Description (Optional) */}
           <div>
             <label className="input-label" style={{ display: 'block', marginBottom: 6 }}>
-              {lang === 'te' ? 'అదనపు వివరాలు (ఐచ్ఛికం)' : 'Description (Optional)'}
+              {pick('Description (Optional)', 'అదనపు వివరాలు (ఐచ్ఛికం)', 'विवरण (वैकल्पिक)')}
             </label>
             <div style={{ position: 'relative' }}>
               <textarea
@@ -884,7 +957,11 @@ export default function AddProductWizardPage() {
                 maxLength={500}
                 className="input-control"
                 style={{ minHeight: 74, paddingBottom: 22, resize: 'vertical' }}
-                placeholder={lang === 'te' ? 'ఉదా: తక్కువ తేమ, శుభ్రమైన బస్తాలు...' : 'e.g. Sun-dried, low moisture, packed in clean bags.'}
+                placeholder={pick(
+                  'e.g. Sun-dried, low moisture, packed in clean bags.',
+                  'ఉదా: తక్కువ తేమ, శుభ్రమైన బస్తాలు...',
+                  'उदा.: धूप में सुखाया हुआ, कम नमी, साफ बोरियों में पैक...'
+                )}
                 value={form.descriptionText}
                 onChange={(e) => setForm({ ...form, descriptionText: e.target.value })}
               />
@@ -932,7 +1009,7 @@ export default function AddProductWizardPage() {
               className="btn btn-primary"
               style={{ minHeight: 46, padding: '10px 24px', background: '#15803d' }}
             >
-              <span>{lang === 'te' ? 'తదుపరి: కోత, ఫోటోలు & ప్రచురణ' : 'Next: Harvest, Photos & Publish'}</span>
+              <span>{pick('Next: Harvest, Photos & Publish', 'తదుపరి: కోత, ఫోటోలు & ప్రచురణ', 'अगला: कटाई, फ़ोटो और प्रकाशन')}</span>
               <ArrowRight size={17} />
             </button>
           </div>
@@ -964,12 +1041,14 @@ export default function AddProductWizardPage() {
                   </div>
                   <div>
                     <h2 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#111827' }}>
-                      {lang === 'te' ? 'కోత వివరాలు & ఫోటోలు' : 'Harvest Status & Photos'}
+                      {pick('Harvest Status & Photos', 'కోత వివరాలు & ఫోటోలు', 'कटाई की स्थिति और फ़ोटो')}
                     </h2>
                     <div style={{ fontSize: '0.84rem', color: '#4b5563' }}>
-                      {lang === 'te'
-                        ? 'కోత స్థితి, తేదీ మరియు పంట ఫోటోలను అప్‌లోడ్ చేయండి'
-                        : 'Set harvest timing and upload clear photos of your produce'}
+                      {pick(
+                        'Set harvest timing and upload clear photos of your produce',
+                        'కోత స్థితి, తేదీ మరియు పంట ఫోటోలను అప్‌లోడ్ చేయండి',
+                        'कटाई की स्थिति, तिथि चुनें और अपनी फसल की साफ फ़ोटो अपलोड करें'
+                      )}
                     </div>
                   </div>
                 </div>
@@ -977,13 +1056,13 @@ export default function AddProductWizardPage() {
                 {/* Harvest Status Pills */}
                 <div style={{ marginBottom: 12 }}>
                   <label className="input-label" style={{ display: 'block', marginBottom: 6, fontSize: '0.88rem' }}>
-                    {lang === 'te' ? 'కోత స్థితి' : 'Harvest Status'} <span style={{ color: '#dc2626' }}>*</span>
+                    {pick('Harvest Status', 'కోత స్థితి', 'कटाई की स्थिति')} <span style={{ color: '#dc2626' }}>*</span>
                   </label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {[
-                      { id: 'READY_FOR_HARVEST', en: 'Ready Now', te: 'సిద్ధంగా ఉంది' },
-                      { id: 'ALREADY_HARVESTED', en: 'Harvested (In Stock)', te: 'కోత పూర్తయింది' },
-                      { id: 'UPCOMING', en: 'Upcoming Harvest', te: 'రాబోయే కోత' },
+                      { id: 'READY_FOR_HARVEST', en: 'Ready Now', te: 'సిద్ధంగా ఉంది', hi: 'अभी तैयार है' },
+                      { id: 'ALREADY_HARVESTED', en: 'Harvested (In Stock)', te: 'కోత పూర్తయింది', hi: 'कटाई हो चुकी है (स्टॉक में)' },
+                      { id: 'UPCOMING', en: 'Upcoming Harvest', te: 'రాబోయే కోత', hi: 'आगामी कटाई' },
                     ].map((opt) => (
                       <button
                         key={opt.id}
@@ -992,7 +1071,7 @@ export default function AddProductWizardPage() {
                         style={radioPillStyle(form.harvestStatus === opt.id)}
                       >
                         {form.harvestStatus === opt.id && <CheckCircle2 size={15} color="#15803d" />}
-                        <span>{pick(opt.en, opt.te)}</span>
+                        <span>{pick(opt.en, opt.te, opt.hi)}</span>
                       </button>
                     ))}
                   </div>
@@ -1002,7 +1081,7 @@ export default function AddProductWizardPage() {
                 <div style={{ marginBottom: 14 }}>
                   <label className="input-label" style={{ display: 'block', marginBottom: 6, fontSize: '0.88rem' }}>
                     <Calendar size={14} style={{ verticalAlign: 'middle', marginRight: 5 }} />
-                    {lang === 'te' ? 'కోత తేదీ' : 'Expected Harvest Date'}
+                    {pick('Expected Harvest Date', 'కోత తేదీ', 'अनुमानित कटाई तिथि')}
                   </label>
                   <input
                     type="date"
@@ -1027,11 +1106,11 @@ export default function AddProductWizardPage() {
                         background: '#f1f5f9',
                       }}
                     >
-                      <img src={url} alt="Crop" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={url} alt={pick('Crop', 'పంట', 'फसल')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, imageUrls: form.imageUrls.filter((_, i) => i !== idx) })}
-                        aria-label="Remove photo"
+                        aria-label={pick('Remove photo', 'ఫోటో తొలగించండి', 'फ़ोटो हटाएं')}
                         style={{
                           position: 'absolute',
                           top: 4,
@@ -1072,8 +1151,8 @@ export default function AddProductWizardPage() {
                     <Camera size={22} color="#16a34a" />
                     <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#1e293b', lineHeight: 1.2 }}>
                       {uploadingImgs
-                        ? lang === 'te' ? 'అప్‌లోడ్ అవుతోంది...' : 'Uploading...'
-                        : lang === 'te' ? 'ఫోటోలు జోడించండి (5 వరకు)' : 'Add Crop Photos (up to 5)'}
+                        ? pick('Uploading...', 'అప్‌లోడ్ అవుతోంది...', 'अपलोड हो रहा है...')
+                        : pick('Add Crop Photos (up to 5)', 'ఫోటోలు జోడించండి (5 వరకు)', 'फ़ोटो जोड़ें (अधिकतम 5)')}
                     </span>
                     <input type="file" accept="image/*" multiple onChange={handlePhotoUpload} style={{ display: 'none' }} />
                   </label>
@@ -1091,10 +1170,14 @@ export default function AddProductWizardPage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: '0.88rem', color: '#14532d', marginBottom: 4 }}>
                   <Lightbulb size={15} color="#eab308" fill="#fde047" />
-                  <span>{lang === 'te' ? 'ఫోటో సూచనలు' : 'Photo Tips'}</span>
+                  <span>{pick('Photo Tips', 'ఫోటో సూచనలు', 'फ़ोटो सुझाव')}</span>
                 </div>
                 <div style={{ fontSize: '0.78rem', color: '#1f2937', fontWeight: 600 }}>
-                  ✅ {lang === 'te' ? 'పంట నాణ్యత & బస్తాలు స్పష్టంగా కనిపించేలా వెలుతురులో ఫోటో తీయండి.' : 'Take clear daylight photos showing crop quality and grading.'}
+                  ✅ {pick(
+                    'Take clear daylight photos showing crop quality and grading.',
+                    'పంట నాణ్యత & బస్తాలు స్పష్టంగా కనిపించేలా వెలుతురులో ఫోటో తీయండి.',
+                    'फसल की गुणवत्ता और ग्रेड साफ दिखने के लिए दिन के उजाले में स्पष्ट फ़ोटो लें।'
+                  )}
                 </div>
               </div>
             </div>
@@ -1120,10 +1203,14 @@ export default function AddProductWizardPage() {
                   </div>
                   <div>
                     <h2 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#111827' }}>
-                      {lang === 'te' ? 'లొకేషన్ & ప్రచురణ' : 'Location & Publish'}
+                      {pick('Location & Publish', 'లొకేషన్ & ప్రచురణ', 'लोकेशन और प्रकाशन')}
                     </h2>
                     <div style={{ fontSize: '0.84rem', color: '#4b5563' }}>
-                      {lang === 'te' ? 'పొలం చిరునామా, డెలివరీ మరియు సమీక్ష' : 'Confirm location, delivery option & publish'}
+                      {pick(
+                        'Confirm location, delivery option & publish',
+                        'పొలం చిరునామా, డెలివరీ మరియు సమీక్ష',
+                        'खेत का स्थान, डिलीवरी विकल्प की पुष्टि करें और प्रकाशित करें'
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1140,7 +1227,7 @@ export default function AddProductWizardPage() {
                     >
                       {districts.map((d) => (
                         <option key={d.district_id} value={d.district_id}>
-                          {pick(d.district_name_en, d.district_name_te)}
+                          {pickName(d.district_name_en, d.district_name_te)}
                         </option>
                       ))}
                     </select>
@@ -1156,7 +1243,7 @@ export default function AddProductWizardPage() {
                       <option value="">--</option>
                       {filteredMandals.map((m) => (
                         <option key={m.mandal_id} value={m.mandal_id}>
-                          {pick(m.mandal_name_en, m.mandal_name_te)}
+                          {pickName(m.mandal_name_en, m.mandal_name_te)}
                         </option>
                       ))}
                     </select>
@@ -1180,7 +1267,7 @@ export default function AddProductWizardPage() {
                       <option value="">--</option>
                       {filteredVillages.map((v) => (
                         <option key={v.village_id} value={v.village_id}>
-                          {pick(v.village_name_en, v.village_name_te)}
+                          {pickName(v.village_name_en, v.village_name_te)}
                         </option>
                       ))}
                     </select>
@@ -1190,13 +1277,13 @@ export default function AddProductWizardPage() {
                 {/* Delivery Option */}
                 <div style={{ marginBottom: 12 }}>
                   <label className="input-label" style={{ display: 'block', marginBottom: 6, fontSize: '0.86rem' }}>
-                    {lang === 'te' ? 'డెలివరీ సదుపాయం' : 'Delivery Option'}
+                    {pick('Delivery Option', 'డెలివరీ సదుపాయం', 'डिलीवरी विकल्प')}
                   </label>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {[
-                      { id: 'FARM_PICKUP', en: 'Farm Pickup', te: 'పొలం వద్ద నుండే' },
-                      { id: 'LOCAL_DELIVERY', en: 'Local Delivery', te: 'స్థానిక డెలివరీ' },
-                      { id: 'BOTH', en: 'Both', te: 'రెండూ' },
+                      { id: 'FARM_PICKUP', en: 'Farm Pickup', te: 'పొలం వద్ద నుండే', hi: 'खेत से पिकअप' },
+                      { id: 'LOCAL_DELIVERY', en: 'Local Delivery', te: 'స్థానిక డెలివరీ', hi: 'स्थानीय डिलीवरी' },
+                      { id: 'BOTH', en: 'Both', te: 'రెండూ', hi: 'दोनों' },
                     ].map((d) => (
                       <button
                         key={d.id}
@@ -1204,7 +1291,7 @@ export default function AddProductWizardPage() {
                         onClick={() => setForm({ ...form, deliveryOption: d.id })}
                         style={radioPillStyle(form.deliveryOption === d.id)}
                       >
-                        {pick(d.en, d.te)}
+                        {pick(d.en, d.te, d.hi)}
                       </button>
                     ))}
                   </div>
@@ -1231,18 +1318,32 @@ export default function AddProductWizardPage() {
                   }}
                 >
                   <strong>
-                    {form.isOtherCrop ? form.customProductName : pick(selectedProduct?.product_name_en, selectedProduct?.product_name_te)}
+                    {form.isOtherCrop
+                      ? (() => {
+                          const extraMatch = Object.values(EXTRA_CROPS_BY_CATEGORY)
+                            .flat()
+                            .find((c) => `${c.te} (${c.en})` === form.customProductName);
+                          return extraMatch ? pick(extraMatch.en, extraMatch.te, extraMatch.hi) : form.customProductName;
+                        })()
+                      : pickName(selectedProduct?.product_name_en, selectedProduct?.product_name_te)}
                   </strong>
                   {selectedVariety || form.customVarietyText
-                    ? ` (${selectedVariety ? pick(selectedVariety.variety_name_en, selectedVariety.variety_name_te) : form.customVarietyText})`
+                    ? ` (${
+                        selectedVariety
+                          ? pickName(selectedVariety.variety_name_en, selectedVariety.variety_name_te)
+                          : (() => {
+                              const stdMatch = STANDARD_VARIETIES.find((sv) => sv.value === form.customVarietyText);
+                              return stdMatch ? pick(stdMatch.en, stdMatch.te, stdMatch.hi) : form.customVarietyText;
+                            })()
+                      })`
                     : ''}
                   {' • '}
-                  {form.totalQuantity} {pick(selectedUnit?.unit_name_en, selectedUnit?.unit_name_te)}
+                  {form.totalQuantity} {pickName(selectedUnit?.unit_name_en, selectedUnit?.unit_name_te)}
                   {' • '}
                   <strong>
-                    ₹{Number(form.expectedPrice || 0).toLocaleString('en-IN')} / {pick(selectedPriceUnit?.unit_name_en, selectedPriceUnit?.unit_name_te)}
+                    ₹{Number(form.expectedPrice || 0).toLocaleString('en-IN')} / {pickName(selectedPriceUnit?.unit_name_en, selectedPriceUnit?.unit_name_te)}
                   </strong>
-                  {selectedGrade ? ` • ${pick(selectedGrade.grade_name_en, selectedGrade.grade_name_te)}` : ''}
+                  {selectedGrade ? ` • ${pickName(selectedGrade.grade_name_en, selectedGrade.grade_name_te)}` : ''}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1268,8 +1369,12 @@ export default function AddProductWizardPage() {
                     <span style={{ width: 21, height: 21, borderRadius: 999, background: '#ffffff', boxShadow: '0 1px 4px rgba(0,0,0,0.25)' }} />
                   </button>
                   <div style={{ fontSize: '0.84rem', color: '#374151' }}>
-                    <strong style={{ color: '#111827' }}>{lang === 'te' ? 'వెంటనే ప్రచురించండి' : 'Publish now'}</strong>{' '}
-                    ({lang === 'te' ? 'మీ జాబితా కొనుగోలుదారులకు వెంటనే కనిపిస్తుంది' : 'Your listing will be visible to buyers immediately'})
+                    <strong style={{ color: '#111827' }}>{pick('Publish now', 'వెంటనే ప్రచురించండి', 'अभी प्रकाशित करें')}</strong>{' '}
+                    ({pick(
+                      'Your listing will be visible to buyers immediately',
+                      'మీ జాబితా కొనుగోలుదారులకు వెంటనే కనిపిస్తుంది',
+                      'आपकी लिस्टिंग खरीदारों को तुरंत दिखाई देगी'
+                    )})
                   </div>
                 </div>
               </div>
@@ -1318,7 +1423,7 @@ export default function AddProductWizardPage() {
                 {submitting
                   ? t('common.loading')
                   : publishNow
-                  ? lang === 'te' ? 'పంట జాబితాను ప్రచురించండి' : 'Publish Listing'
+                  ? pick('Publish Listing', 'పంట జాబితాను ప్రచురించండి', 'फसल लिस्टिंग प्रकाशित करें')
                   : t('common.saveDraft')}
               </span>
             </button>

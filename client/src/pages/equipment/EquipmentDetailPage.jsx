@@ -20,10 +20,29 @@ import { useMasterData } from '../../context/MasterDataContext';
 import { apiRequest } from '../../utils/api';
 import MapLocationPicker from '../../components/MapLocationPicker';
 
+const EQ_CAT_HI = {
+  Tractors: 'ट्रैक्टर',
+  Rotavators: 'रोटावेटर',
+  Cultivators: 'कल्टीवेटर',
+  Ploughs: 'हल (प्लाउ)',
+  'Combine Harvesters': 'कंबाइन हार्वेस्टर',
+  Reapers: 'रीपर',
+  Threshers: 'थ्रेशर',
+  'Seed Drills': 'सीड ड्रिल',
+  Transplanters: 'ट्रांसप्लांटर',
+  'Power Sprayers': 'पावर स्प्रेयर',
+  'Drone Sprayers': 'ड्रोन स्प्रेयर',
+  'Water Pumps': 'वॉटर पंप',
+  'Tractor Trailers': 'ट्रैक्टर ट्रॉली',
+  'Brush Cutters': 'ब्रश कटर',
+  'Power Weeders': 'पावर वीडर',
+  'Other Equipment': 'अन्य उपकरण',
+};
+
 export default function EquipmentDetailPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const { lang } = useLanguage();
+  const { lang, pick, pickName } = useLanguage();
   const { user, farmerProfile } = useAuth();
   const { districts, mandals, villages } = useMasterData();
   const navigate = useNavigate();
@@ -96,12 +115,12 @@ export default function EquipmentDetailPage() {
   const pricingUnitsAvailable = useMemo(() => {
     if (!equipment) return [];
     const list = [];
-    if (Number(equipment.rate_per_hour) > 0) list.push({ unit: 'HOUR', label: 'Per Hour', rate: Number(equipment.rate_per_hour) });
-    if (Number(equipment.rate_per_day) > 0) list.push({ unit: 'DAY', label: 'Per Day', rate: Number(equipment.rate_per_day) });
-    if (Number(equipment.rate_per_acre) > 0) list.push({ unit: 'ACRE', label: 'Per Acre', rate: Number(equipment.rate_per_acre) });
-    if (Number(equipment.rate_per_operation) > 0) list.push({ unit: 'OPERATION', label: 'Per Operation', rate: Number(equipment.rate_per_operation) });
+    if (Number(equipment.rate_per_hour) > 0) list.push({ unit: 'HOUR', label: pick('Per Hour', 'గంటకు', 'प्रति घंटा'), rate: Number(equipment.rate_per_hour) });
+    if (Number(equipment.rate_per_day) > 0) list.push({ unit: 'DAY', label: pick('Per Day', 'రోజుకు', 'प्रति दिन'), rate: Number(equipment.rate_per_day) });
+    if (Number(equipment.rate_per_acre) > 0) list.push({ unit: 'ACRE', label: pick('Per Acre', 'ఎకరానికి', 'प्रति एकड़'), rate: Number(equipment.rate_per_acre) });
+    if (Number(equipment.rate_per_operation) > 0) list.push({ unit: 'OPERATION', label: pick('Per Operation', 'పనికి', 'प्रति कार्य'), rate: Number(equipment.rate_per_operation) });
     return list;
-  }, [equipment]);
+  }, [equipment, lang]);
 
   const costBreakdown = useMemo(() => {
     if (!equipment) return null;
@@ -159,8 +178,8 @@ export default function EquipmentDetailPage() {
     }
   };
 
-  if (loading) return <div className="container" style={{ padding: 32 }}>Loading equipment details...</div>;
-  if (error || !equipment) return <div className="container" style={{ padding: 32 }}><div className="alert alert-error">{error || 'Equipment not found'}</div></div>;
+  if (loading) return <div className="container" style={{ padding: 32 }}>{pick('Loading equipment details...', 'యంత్ర వివరాలు లోడ్ అవుతున్నాయి...', 'यंत्र विवरण लोड हो रहा है...')}</div>;
+  if (error || !equipment) return <div className="container" style={{ padding: 32 }}><div className="alert alert-error">{error || pick('Equipment not found', 'యంత్రం కనుగొనబడలేదు', 'यंत्र नहीं मिला')}</div></div>;
 
   const photos = (equipment.photos && equipment.photos.length > 0) ? equipment.photos : [{ media_id: 'cat', file_url: equipment.category_image_url }];
   const videos = (equipment.media || []).filter((m) => m.media_type === 'VIDEO');
@@ -201,7 +220,7 @@ export default function EquipmentDetailPage() {
               )}
               {videos.length > 0 && (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ fontWeight: 700, marginBottom: 6 }}>Working Demo Video</div>
+                  <div style={{ fontWeight: 700, marginBottom: 6 }}>{pick('Working Demo Video', 'పని చేసే డెమో వీడియో', 'कार्यरत डेमो वीडियो')}</div>
                   <video controls src={videos[0].file_url} style={{ width: '100%', borderRadius: 12, maxHeight: 260, background: '#000' }} />
                 </div>
               )}
@@ -211,7 +230,7 @@ export default function EquipmentDetailPage() {
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <span className="badge badge-green">{lang === 'te' ? equipment.category_name_te : equipment.category_name_en}</span>
+                  <span className="badge badge-green">{pickName(equipment.category_name_en, equipment.category_name_te, EQ_CAT_HI[equipment.category_name_en])}</span>
                   <h1 style={{ margin: '8px 0 4px', fontSize: '1.65rem', fontWeight: 900 }}>{equipment.equipment_name}</h1>
                   <div style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>
                     {equipment.brand} • {equipment.model} {equipment.manufacturing_year ? `• ${equipment.manufacturing_year}` : ''}
@@ -220,8 +239,8 @@ export default function EquipmentDetailPage() {
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 800, color: '#b45309', fontSize: '1rem' }}>
                     <Star size={17} fill="#f59e0b" color="#f59e0b" />
-                    <span>{Number(equipment.avg_rating || 0) > 0 ? Number(equipment.avg_rating).toFixed(1) : 'New'}</span>
-                    <span style={{ color: '#64748b', fontSize: '0.85rem' }}>({equipment.reviews_count || 0} reviews)</span>
+                    <span>{Number(equipment.avg_rating || 0) > 0 ? Number(equipment.avg_rating).toFixed(1) : pick('New', 'కొత్తది', 'नया')}</span>
+                    <span style={{ color: '#64748b', fontSize: '0.85rem' }}>({equipment.reviews_count || 0} {pick('reviews', 'సమీక్షలు', 'समीक्षाएं')})</span>
                   </div>
                 </div>
               </div>
@@ -229,16 +248,16 @@ export default function EquipmentDetailPage() {
               <p style={{ marginTop: 14, lineHeight: 1.6, color: '#334155' }}>{equipment.description_text}</p>
 
               <div className="grid-3" style={{ gap: 10, marginTop: 14 }}>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Horsepower / Capacity</div><strong>{equipment.capacity_hp}</strong></div>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Condition</div><strong>{equipment.condition_status}</strong></div>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Fuel Policy</div><strong>{equipment.fuel_policy}</strong></div>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Operator</div><strong>{Number(equipment.operator_available) === 1 ? `Yes (+₹${equipment.operator_charge || 0})` : 'Self-drive only'}</strong></div>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Delivery / Transport</div><strong>{Number(equipment.delivery_available) === 1 ? `Yes (₹${equipment.transport_charge || 0})` : 'Farm Pickup Only'}</strong></div>
-                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>Security Deposit</div><strong>₹{Number(equipment.security_deposit || 0).toLocaleString()} (Refundable)</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Horsepower / Capacity', 'హార్స్‌పవర్ / సామర్థ్యం', 'हॉर्सपावर / क्षमता')}</div><strong>{equipment.capacity_hp}</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Condition', 'స్థితి', 'स्थिति')}</div><strong>{equipment.condition_status}</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Fuel Policy', 'ఇంధన విధానం', 'ईंधन नीति')}</div><strong>{equipment.fuel_policy === 'INCLUDED' ? pick('Included', 'కలిపి ఉంది', 'शामिल') : pick('Excluded', 'వేరుగా', 'अलग')}</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Operator', 'ఆపరేటర్', 'ऑपरेटर')}</div><strong>{Number(equipment.operator_available) === 1 ? `${pick('Yes', 'అవును', 'हाँ')} (+₹${equipment.operator_charge || 0})` : pick('Self-drive only', 'స్వయంగా నడపాలి', 'स्वयं चलाना होगा')}</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Delivery / Transport', 'డెలివరీ / రవాణా', 'डिलीवरी / परिवहन')}</div><strong>{Number(equipment.delivery_available) === 1 ? `${pick('Yes', 'అవును', 'हाँ')} (₹${equipment.transport_charge || 0})` : pick('Farm Pickup Only', 'పికప్ మాత్రమే', 'केवल फार्म पिकअप')}</strong></div>
+                <div className="card" style={{ background: '#f8fafc', padding: 10 }}><div style={{ fontSize: '0.78rem', color: '#64748b' }}>{pick('Security Deposit', 'సెక్యూరిటీ డిపాజిట్', 'सुरक्षा जमा')}</div><strong>₹{Number(equipment.security_deposit || 0).toLocaleString()} ({pick('Refundable', 'తిరిగి ఇవ్వబడుతుంది', 'वापसी योग्य')})</strong></div>
               </div>
 
               {/* Rental Price Options */}
-              <h3 style={{ marginTop: 18, marginBottom: 8 }}>Rental Pricing Options</h3>
+              <h3 style={{ marginTop: 18, marginBottom: 8 }}>{pick('Rental Pricing Options', 'అద్దె ధరల ఎంపికలు', 'किराया मूल्य विकल्प')}</h3>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {pricingUnitsAvailable.map((p) => (
                   <div key={p.unit} className="card" style={{ padding: '10px 14px', background: '#ecfdf5', borderColor: '#86efac', minWidth: 120 }}>
@@ -253,34 +272,34 @@ export default function EquipmentDetailPage() {
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Equipment Owner</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>{pick('Equipment Owner', 'యంత్ర యజమాని', 'यंत्र मालिक')}</div>
                   <h3 style={{ margin: '2px 0' }}>{equipment.owner_name}</h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', color: '#475569' }}>
                     {equipment.owner_verified ? (
-                      <span className="badge badge-green"><ShieldCheck size={13} /> Verified Owner</span>
+                      <span className="badge badge-green"><ShieldCheck size={13} /> {pick('Verified Owner', 'ధృవీకరించబడిన యజమాని', 'सत्यापित मालिक')}</span>
                     ) : null}
-                    <span>{equipment.village_name_en ? `${equipment.village_name_en}, ` : ''}{equipment.mandal_name_en}, {equipment.district_name_en}</span>
-                    <span>• Radius: {equipment.service_radius_km} km</span>
+                    <span>{equipment.village_name_en ? `${pickName(equipment.village_name_en, equipment.village_name_te)}, ` : ''}{pickName(equipment.mandal_name_en, equipment.mandal_name_te)}, {pickName(equipment.district_name_en, equipment.district_name_te)}</span>
+                    <span>• {pick('Radius', 'పరిధి', 'दायरा')}: {equipment.service_radius_km} {pick('km', 'కి.మీ', 'किमी')}</span>
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <a href={`tel:${equipment.owner_mobile}`} className="btn btn-primary">
                     <PhoneCall size={16} />
-                    <span>Call Owner</span>
+                    <span>{pick('Call Owner', 'యజమానికి కాల్ చేయండి', 'मालिक को कॉल करें')}</span>
                   </a>
                   <a href={`https://wa.me/91${equipment.owner_mobile}?text=${waText}`} target="_blank" rel="noreferrer" className="btn btn-secondary">
                     <MessageCircle size={16} />
-                    <span>WhatsApp Owner</span>
+                    <span>{pick('WhatsApp Owner', 'వాట్సాప్ యజమాని', 'मालिक को व्हाट्सएप करें')}</span>
                   </a>
                 </div>
               </div>
 
               <div style={{ marginTop: 14, fontSize: '0.9rem', color: '#334155' }}>
-                <div><strong>Pickup Address:</strong> {equipment.pickup_address}</div>
-                <div><strong>Available Dates:</strong> {equipment.available_from_date || 'Today'} to {equipment.available_to_date || 'Open'} • Slots: {(equipment.available_time_slots || []).join(', ') || 'Flexible'}</div>
+                <div><strong>{pick('Pickup Address', 'పికప్ చిరునామా', 'पिकअप पता')}:</strong> {equipment.pickup_address}</div>
+                <div><strong>{pick('Available Dates', 'అందుబాటు తేదీలు', 'उपलब्ध तिथियाँ')}:</strong> {equipment.available_from_date || pick('Today', 'ఈరోజు', 'आज')} {pick('to', 'నుండి వరకు', 'से')} {equipment.available_to_date || pick('Open', 'తెరిచి ఉంది', 'खुला')} • {pick('Slots', 'స్లాట్లు', 'स्लॉट')}: {(equipment.available_time_slots || []).join(', ') || pick('Flexible', 'సౌకర్యవంతం', 'लचीला')}</div>
                 {Array.isArray(equipment.blocked_dates) && equipment.blocked_dates.length > 0 && (
-                  <div style={{ color: '#b45309', marginTop: 4 }}><strong>Owner Blocked Dates:</strong> {equipment.blocked_dates.join(', ')}</div>
+                  <div style={{ color: '#b45309', marginTop: 4 }}><strong>{pick('Owner Blocked Dates', 'యజమాని బ్లాక్ చేసిన తేదీలు', 'मालिक द्वारा ब्लॉक तिथियाँ')}:</strong> {equipment.blocked_dates.join(', ')}</div>
                 )}
               </div>
 
@@ -291,9 +310,9 @@ export default function EquipmentDetailPage() {
 
             {/* Reviews */}
             <div className="card">
-              <h3 style={{ marginTop: 0 }}>Farmer Ratings & Reviews ({reviews.length})</h3>
+              <h3 style={{ marginTop: 0 }}>{pick('Farmer Ratings & Reviews', 'రైతుల రేటింగ్‌లు & సమీక్షలు', 'किसान रेटिंग और समीक्षाएं')} ({reviews.length})</h3>
               {reviews.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>No reviews yet. Rent and complete a booking to leave the first review!</p>
+                <p style={{ color: 'var(--text-secondary)', marginBottom: 0 }}>{pick('No reviews yet. Rent and complete a booking to leave the first review!', 'ఇంకా సమీక్షలు లేవు. మొదటి సమీక్ష రాయడానికి బుకింగ్ పూర్తి చేయండి!', 'अभी तक कोई समीक्षा नहीं है। पहली समीक्षा देने के लिए बुकिंग पूरी करें!')}</p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {reviews.map((r) => (
@@ -312,14 +331,14 @@ export default function EquipmentDetailPage() {
 
           {/* RIGHT COLUMN: FARMER BOOKING FORM & REAL-TIME COST BREAKDOWN */}
           <div ref={bookingSectionRef} className="card" style={{ position: 'sticky', top: 82, borderTop: '5px solid #15803d', padding: '22px' }}>
-            <h2 style={{ margin: '0 0 6px', fontSize: '1.35rem', fontWeight: 800 }}>Request Equipment Rental</h2>
+            <h2 style={{ margin: '0 0 6px', fontSize: '1.35rem', fontWeight: 800 }}>{pick('Request Equipment Rental', 'యంత్ర అద్దె అభ్యర్థన', 'यंत्र किराए का अनुरोध करें')}</h2>
             <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
-              Equipment ID: <strong>#EQ-{equipment.equipment_id}</strong> • Safe overlap-checked booking
+              {pick('Equipment ID', 'యంత్ర ID', 'यंत्र ID')}: <strong>#EQ-{equipment.equipment_id}</strong> • {pick('Safe overlap-checked booking', 'సురక్షిత బుకింగ్ నిర్ధారణ', 'सुरक्षित और सत्यापित बुकिंग')}
             </div>
 
             {bookedSlots.length > 0 && (
               <div className="alert alert-info" style={{ fontSize: '0.84rem' }}>
-                <strong>Upcoming Reserved Slots:</strong>
+                <strong>{pick('Upcoming Reserved Slots', 'రాబోయే రిజర్వ్ చేసిన స్లాట్లు', 'आगामी आरक्षित स्लॉट')}:</strong>
                 <ul style={{ margin: '6px 0 0 18px', padding: 0 }}>
                   {bookedSlots.slice(0, 5).map((s) => (
                     <li key={s.booking_id}>{s.rental_date}: {s.start_time}–{s.end_time} ({s.booking_status})</li>
@@ -333,36 +352,36 @@ export default function EquipmentDetailPage() {
             {bookingSuccess ? (
               <div className="card" style={{ background: '#ecfdf5', borderColor: '#86efac', textAlign: 'center', padding: 20 }}>
                 <CheckCircle2 size={44} color="#15803d" style={{ marginBottom: 8 }} />
-                <h3 style={{ margin: '0 0 6px', color: '#14532d' }}>Booking Request Sent!</h3>
+                <h3 style={{ margin: '0 0 6px', color: '#14532d' }}>{pick('Booking Request Sent!', 'బుకింగ్ అభ్యర్థన పంపబడింది!', 'बुकिंग अनुरोध भेज दिया गया!')}</h3>
                 <p style={{ margin: '0 0 12px', fontSize: '0.92rem' }}>
-                  Booking Code: <strong>{bookingSuccess.bookingCode}</strong><br />
-                  Status: <strong>REQUESTED</strong> (Awaiting Owner Confirmation)
+                  {pick('Booking Code', 'బుకింగ్ కోడ్', 'बुकिंग कोड')}: <strong>{bookingSuccess.bookingCode}</strong><br />
+                  {pick('Status', 'స్థితి', 'स्थिति')}: <strong>{pick('REQUESTED (Awaiting Owner Confirmation)', 'అభ్యర్థించబడింది (యజమాని నిర్ధారణ కోసం వేచి ఉంది)', 'अनुरोधित (मालिक की पुष्टि की प्रतीक्षा है)')}</strong>
                 </p>
                 <Link to="/equipment-rental/my-bookings" className="btn btn-primary" style={{ width: '100%' }}>
-                  Track in My Rentals Dashboard
+                  {pick('Track in My Rentals Dashboard', 'నా అద్దెల డాష్‌బోర్డ్‌లో ట్రాక్ చేయండి', 'मेरे किराए डैशबोर्ड में ट्रैक करें')}
                 </Link>
               </div>
             ) : (
               <form onSubmit={handleSubmitBooking}>
                 <div className="input-group">
-                  <label className="input-label">Required Rental Date *</label>
+                  <label className="input-label">{pick('Required Rental Date', 'అవసరమైన అద్దె తేదీ', 'आवश्यक किराया तिथि')} *</label>
                   <input type="date" required className="input-control" min={new Date().toISOString().slice(0, 10)} value={rentalDate} onChange={(e) => setRentalDate(e.target.value)} />
                 </div>
 
                 <div className="grid-2" style={{ gap: 10 }}>
                   <div className="input-group">
-                    <label className="input-label">Start Time *</label>
+                    <label className="input-label">{pick('Start Time', 'ప్రారంభ సమయం', 'शुरू होने का समय')} *</label>
                     <input type="time" required className="input-control" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">End Time *</label>
+                    <label className="input-label">{pick('End Time', 'ముగింపు సమయం', 'समाप्ति समय')} *</label>
                     <input type="time" required className="input-control" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                   </div>
                 </div>
 
                 <div className="grid-2" style={{ gap: 10 }}>
                   <div className="input-group">
-                    <label className="input-label">Billing Basis *</label>
+                    <label className="input-label">{pick('Billing Basis', 'బిల్లింగ్ విధానం', 'बिलिंग आधार')} *</label>
                     <select className="input-control" value={durationUnit} onChange={(e) => setDurationUnit(e.target.value)}>
                       {pricingUnitsAvailable.map((p) => (
                         <option key={p.unit} value={p.unit}>{p.label} (₹{p.rate})</option>
@@ -370,80 +389,88 @@ export default function EquipmentDetailPage() {
                     </select>
                   </div>
                   <div className="input-group">
-                    <label className="input-label">No. of {durationUnit.toLowerCase()}s *</label>
+                    <label className="input-label">
+                      {durationUnit === 'HOUR'
+                        ? pick('No. of hours', 'గంటల సంఖ్య', 'घंटों की संख्या')
+                        : durationUnit === 'DAY'
+                        ? pick('No. of days', 'రోజుల సంఖ్య', 'दिनों की संख्या')
+                        : durationUnit === 'ACRE'
+                        ? pick('No. of acres', 'ఎకరాల సంఖ్య', 'एकड़ की संख्या')
+                        : pick('No. of operations', 'పనుల సంఖ్య', 'कार्यों की संख्या')} *
+                    </label>
                     <input type="number" step="0.5" min="0.5" required className="input-control" value={durationValue} onChange={(e) => setDurationValue(e.target.value)} />
                   </div>
                 </div>
 
                 <div className="grid-2" style={{ gap: 10 }}>
                   <div className="input-group">
-                    <label className="input-label">District</label>
+                    <label className="input-label">{pick('District', 'జిల్లా', 'जिला')}</label>
                     <select className="input-control" value={districtId} onChange={(e) => { setDistrictId(e.target.value); setMandalId(''); setVillageId(''); }}>
-                      {districts.map((d) => <option key={d.district_id} value={d.district_id}>{d.district_name_en}</option>)}
+                      {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te)}</option>)}
                     </select>
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Mandal</label>
+                    <label className="input-label">{pick('Mandal', 'మండలం', 'मंडल')}</label>
                     <select className="input-control" value={mandalId} onChange={(e) => { setMandalId(e.target.value); setVillageId(''); }}>
-                      <option value="">Select Mandal</option>
-                      {filteredMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{m.mandal_name_en}</option>)}
+                      <option value="">{pick('Select Mandal', 'మండలం ఎంచుకోండి', 'मंडल चुनें')}</option>
+                      {filteredMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{pickName(m.mandal_name_en, m.mandal_name_te)}</option>)}
                     </select>
                   </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Farm Location / Village Plot *</label>
-                  <input required className="input-control" value={farmLocation} onChange={(e) => setFarmLocation(e.target.value)} placeholder="e.g. Survey No. 45, Near Canal Bund, Tadikonda" />
+                  <label className="input-label">{pick('Farm Location / Village Plot', 'పొలం ప్రాంతం / గ్రామం', 'खेत का स्थान / गाँव')} *</label>
+                  <input required className="input-control" value={farmLocation} onChange={(e) => setFarmLocation(e.target.value)} placeholder={pick('e.g. Survey No. 45, Near Canal Bund, Tadikonda', 'ఉదా. సర్వే నం. 45, కాలువ కట్ట దగ్గర, తాడికొండ', 'उदा. सर्वे नंबर 45, नहर बांध के पास, ताडिकोंडा')} />
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Required Service / Work Type</label>
-                  <input className="input-control" value={requiredService} onChange={(e) => setRequiredService(e.target.value)} placeholder="e.g. Deep Ploughing / Paddy Harvesting / Spraying" />
+                  <label className="input-label">{pick('Required Service / Work Type', 'అవసరమైన పని రకం', 'आवश्यक कार्य का प्रकार')}</label>
+                  <input className="input-control" value={requiredService} onChange={(e) => setRequiredService(e.target.value)} placeholder={pick('e.g. Deep Ploughing / Paddy Harvesting / Spraying', 'ఉదా. లోతు దుక్కి / వరి కోత / పిచికారీ', 'उदा. गहरी जुताई / धान कटाई / छिड़काव')} />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, opacity: Number(equipment.operator_available) === 1 ? 1 : 0.55 }}>
                     <input type="checkbox" disabled={Number(equipment.operator_available) !== 1} checked={operatorRequired} onChange={(e) => setOperatorRequired(e.target.checked)} />
-                    <span>Operator Required (+₹{equipment.operator_charge || 0})</span>
+                    <span>{pick('Operator Required', 'ఆపరేటర్ అవసరం', 'ऑपरेटर आवश्यक')} (+₹{equipment.operator_charge || 0})</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, opacity: Number(equipment.delivery_available) === 1 ? 1 : 0.55 }}>
                     <input type="checkbox" disabled={Number(equipment.delivery_available) !== 1} checked={transportRequired} onChange={(e) => setTransportRequired(e.target.checked)} />
-                    <span>Transportation / Delivery Required (+₹{equipment.transport_charge || 0})</span>
+                    <span>{pick('Transportation / Delivery Required', 'రవాణా / డెలివరీ అవసరం', 'परिवहन / डिलीवरी आवश्यक')} (+₹{equipment.transport_charge || 0})</span>
                   </label>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Additional Instructions (Optional)</label>
-                  <textarea rows={2} className="input-control" value={additionalInstructions} onChange={(e) => setAdditionalInstructions(e.target.value)} placeholder="Soil conditions, landmarks, preferred timing..." />
+                  <label className="input-label">{pick('Additional Instructions (Optional)', 'అదనపు సూచనలు (ఐచ్ఛికం)', 'अतिरिक्त निर्देश (वैकल्पिक)')}</label>
+                  <textarea rows={2} className="input-control" value={additionalInstructions} onChange={(e) => setAdditionalInstructions(e.target.value)} placeholder={pick('Soil conditions, landmarks, preferred timing...', 'నేల స్థితి, గుర్తులు, సమయం...', 'मिट्टी की स्थिति, पहचान चिह्न, पसंदीदा समय...')} />
                 </div>
 
                 {/* REAL-TIME COST BREAKDOWN */}
                 {costBreakdown && (
                   <div className="card" style={{ background: '#f8fafc', padding: 14, marginBottom: 14 }}>
-                    <div style={{ fontWeight: 800, marginBottom: 8, fontSize: '0.94rem' }}>Rental Cost Breakdown</div>
+                    <div style={{ fontWeight: 800, marginBottom: 8, fontSize: '0.94rem' }}>{pick('Rental Cost Breakdown', 'అద్దె ఖర్చు వివరాలు', 'किराया लागत विवरण')}</div>
                     <div style={{ display: 'grid', gap: 5, fontSize: '0.88rem' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Base Rental ({costBreakdown.dur} × ₹{costBreakdown.rate}):</span>
+                        <span>{pick('Base Rental', 'ప్రాథమిక అద్దె', 'मूल किराया')} ({costBreakdown.dur} × ₹{costBreakdown.rate}):</span>
                         <strong>₹{costBreakdown.base.toLocaleString()}</strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Operator Charges:</span>
+                        <span>{pick('Operator Charges', 'ఆపరేటర్ ఛార్జీలు', 'ऑपरेटर शुल्क')}:</span>
                         <strong>₹{costBreakdown.op.toLocaleString()}</strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Transportation Charges:</span>
+                        <span>{pick('Transportation Charges', 'రవాణా ఛార్జీలు', 'परिवहन शुल्क')}:</span>
                         <strong>₹{costBreakdown.tr.toLocaleString()}</strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, borderTop: '1px solid #cbd5e1', color: '#15803d', fontWeight: 800 }}>
-                        <span>Total Rental Charges:</span>
+                        <span>{pick('Total Rental Charges', 'మొత్తం అద్దె ఛార్జీలు', 'कुल किराया शुल्क')}:</span>
                         <span>₹{costBreakdown.totalRental.toLocaleString()}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0369a1', fontWeight: 700 }}>
-                        <span>Refundable Security Deposit (Returned after return):</span>
+                        <span>{pick('Refundable Security Deposit (Returned after return)', 'తిరిగి ఇచ్చే సెక్యూరిటీ డిపాజిట్', 'वापसी योग्य सुरक्षा जमा (वापसी के बाद लौटाया जाएगा)')}:</span>
                         <span>₹{costBreakdown.deposit.toLocaleString()}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 6, borderTop: '1px dashed #cbd5e1', fontSize: '1rem', fontWeight: 900 }}>
-                        <span>Total Payable (Incl. Refundable Deposit):</span>
+                        <span>{pick('Total Payable (Incl. Refundable Deposit)', 'మొత్తం చెల్లించాల్సింది (డిపాజిట్‌తో)', 'कुल देय राशि (सुरक्षा जमा सहित)')}:</span>
                         <span>₹{costBreakdown.grandTotal.toLocaleString()}</span>
                       </div>
                     </div>
@@ -451,7 +478,11 @@ export default function EquipmentDetailPage() {
                 )}
 
                 <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: '100%', fontSize: '1rem' }}>
-                  {submitting ? 'Submitting Request...' : user ? 'Submit Rental Request →' : 'Login to Submit Rental Request →'}
+                  {submitting
+                    ? pick('Submitting Request...', 'అభ్యర్థన పంపబడుతోంది...', 'अनुरोध भेजा जा रहा है...')
+                    : user
+                    ? pick('Submit Rental Request →', 'అద్దె అభ్యర్థన పంపండి →', 'किराया अनुरोध भेजें →')
+                    : pick('Login to Submit Rental Request →', 'అద్దె అభ్యర్థన కోసం లాగిన్ అవ్వండి →', 'किराया अनुरोध भेजने के लिए लॉगिन करें →')}
                 </button>
               </form>
             )}

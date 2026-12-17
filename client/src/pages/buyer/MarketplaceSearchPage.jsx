@@ -8,7 +8,7 @@ import ListingCard from '../../components/ListingCard';
 import SellerProductAdsStrip from '../../components/SellerProductAdsStrip';
 
 export default function MarketplaceSearchPage() {
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const { categories, products, varieties, districts, mandals, villages, grades } = useMasterData();
   const [searchParams] = useSearchParams();
 
@@ -100,7 +100,7 @@ export default function MarketplaceSearchPage() {
             type="text"
             className="input-control"
             style={{ flex: 1, minWidth: 220 }}
-            placeholder={lang === 'te' ? 'పంట, రకం లేదా గ్రామం పేరు వెతకండి...' : 'Search crop, variety, village, or farmer...'}
+            placeholder={pick('Search crop, variety, village, or farmer...', 'పంట, రకం లేదా గ్రామం పేరు వెతకండి...', 'फसल, किस्म, गाँव या किसान का नाम खोजें...')}
             value={filters.q}
             onChange={(e) => setFilters({ ...filters, q: e.target.value })}
             onKeyDown={(e) => e.key === 'Enter' && runSearch()}
@@ -109,46 +109,46 @@ export default function MarketplaceSearchPage() {
             <Search size={18} /> {t('common.search')}
           </button>
           <button type="button" onClick={useMyLocation} className="btn btn-secondary">
-            <Navigation size={18} /> {lang === 'te' ? 'సమీప రైతులు' : 'Use My Location'}
+            <Navigation size={18} /> {pick('Use My Location', 'సమీప రైతులు', 'मेरी लोकेशन उपयोग करें')}
           </button>
         </div>
 
         <div className="grid-4">
           <select className="input-control" value={filters.categoryId} onChange={(e) => setFilters({ ...filters, categoryId: e.target.value, productId: '', varietyId: '' })}>
-            <option value="">{lang === 'te' ? 'అన్ని వర్గాలు' : 'All Categories'}</option>
-            {categories.map((c) => <option key={c.category_id} value={c.category_id}>{pick(c.category_name_en, c.category_name_te)}</option>)}
+            <option value="">{pick('All Categories', 'అన్ని వర్గాలు', 'सभी श्रेणियां')}</option>
+            {categories.map((c) => <option key={c.category_id} value={c.category_id}>{pickName(c.category_name_en, c.category_name_te)}</option>)}
           </select>
 
           <select className="input-control" value={filters.productId} onChange={(e) => setFilters({ ...filters, productId: e.target.value, varietyId: '' })}>
-            <option value="">{lang === 'te' ? 'అన్ని పంటలు' : 'All Products'}</option>
-            {filteredProducts.map((p) => <option key={p.product_id} value={p.product_id}>{pick(p.product_name_en, p.product_name_te)}</option>)}
+            <option value="">{pick('All Products', 'అన్ని పంటలు', 'सभी फसलें')}</option>
+            {filteredProducts.map((p) => <option key={p.product_id} value={p.product_id}>{pickName(p.product_name_en, p.product_name_te)}</option>)}
           </select>
 
           <select className="input-control" value={filters.varietyId} onChange={(e) => setFilters({ ...filters, varietyId: e.target.value })} disabled={!filters.productId}>
-            <option value="">{lang === 'te' ? 'అన్ని రకాలు' : 'All Varieties'}</option>
-            {filteredVarieties.map((v) => <option key={v.variety_id} value={v.variety_id}>{pick(v.variety_name_en, v.variety_name_te)}</option>)}
+            <option value="">{pick('All Varieties', 'అన్ని రకాలు', 'सभी किस्में')}</option>
+            {filteredVarieties.map((v) => <option key={v.variety_id} value={v.variety_id}>{pickName(v.variety_name_en, v.variety_name_te)}</option>)}
           </select>
 
           <select className="input-control" value={filters.harvestStatus} onChange={(e) => setFilters({ ...filters, harvestStatus: e.target.value })}>
-            <option value="">{lang === 'te' ? 'అన్ని కోత స్థితులు' : 'All Harvest Statuses'}</option>
+            <option value="">{pick('All Harvest Statuses', 'అన్ని కోత స్థితులు', 'सभी कटाई स्थितियां')}</option>
             <option value="UPCOMING">{t('harvestStatus.UPCOMING')}</option>
             <option value="READY_FOR_HARVEST">{t('harvestStatus.READY_FOR_HARVEST')}</option>
             <option value="ALREADY_HARVESTED">{t('harvestStatus.ALREADY_HARVESTED')}</option>
           </select>
 
           <select className="input-control" value={filters.districtId} onChange={(e) => setFilters({ ...filters, districtId: e.target.value, mandalId: '', villageId: '' })}>
-            <option value="">{lang === 'te' ? 'అన్ని జిల్లాలు' : 'All Districts'}</option>
-            {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>)}
+            <option value="">{pick('All Districts', 'అన్ని జిల్లాలు', 'सभी जिले')}</option>
+            {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te)}</option>)}
           </select>
 
           <select className="input-control" value={filters.mandalId} onChange={(e) => setFilters({ ...filters, mandalId: e.target.value, villageId: '' })} disabled={!filters.districtId}>
-            <option value="">{lang === 'te' ? 'అన్ని మండలాలు' : 'All Mandals'}</option>
-            {filteredMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{pick(m.mandal_name_en, m.mandal_name_te)}</option>)}
+            <option value="">{pick('All Mandals', 'అన్ని మండలాలు', 'सभी मंडल')}</option>
+            {filteredMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{pickName(m.mandal_name_en, m.mandal_name_te)}</option>)}
           </select>
 
           <select className="input-control" value={filters.villageId} onChange={(e) => setFilters({ ...filters, villageId: e.target.value })} disabled={!filters.mandalId}>
-            <option value="">{lang === 'te' ? 'అన్ని గ్రామాలు' : 'All Villages'}</option>
-            {filteredVillages.map((v) => <option key={v.village_id} value={v.village_id}>{pick(v.village_name_en, v.village_name_te)}</option>)}
+            <option value="">{pick('All Villages', 'అన్ని గ్రామాలు', 'सभी गाँव')}</option>
+            {filteredVillages.map((v) => <option key={v.village_id} value={v.village_id}>{pickName(v.village_name_en, v.village_name_te)}</option>)}
           </select>
 
           <select
@@ -163,34 +163,34 @@ export default function MarketplaceSearchPage() {
               }))
             }
           >
-            <option value="">{lang === 'te' ? 'దూరం (KM)' : 'Any Distance'}</option>
-            <option value="25">Within 25 KM</option>
-            <option value="50">Within 50 KM</option>
-            <option value="100">Within 100 KM</option>
-            <option value="200">Within 200 KM</option>
+            <option value="">{pick('Any Distance', 'దూరం (KM)', 'कोई भी दूरी (KM)')}</option>
+            <option value="25">{pick('Within 25 KM', '25 కి.మీ లోపు', '25 किमी के भीतर')}</option>
+            <option value="50">{pick('Within 50 KM', '50 కి.మీ లోపు', '50 किमी के भीतर')}</option>
+            <option value="100">{pick('Within 100 KM', '100 కి.మీ లోపు', '100 किमी के भीतर')}</option>
+            <option value="200">{pick('Within 200 KM', '200 కి.మీ లోపు', '200 किमी के भीतर')}</option>
           </select>
 
           <select className="input-control" value={filters.gradeId} onChange={(e) => setFilters({ ...filters, gradeId: e.target.value })}>
-            <option value="">{lang === 'te' ? 'అన్ని నాణ్యత గ్రేడ్లు' : 'All Quality Grades'}</option>
-            {grades.map((g) => <option key={g.grade_id} value={g.grade_id}>{pick(g.grade_name_en, g.grade_name_te)}</option>)}
+            <option value="">{pick('All Quality Grades', 'అన్ని నాణ్యత గ్రేడ్లు', 'सभी गुणवत्ता ग्रेड')}</option>
+            {grades.map((g) => <option key={g.grade_id} value={g.grade_id}>{pickName(g.grade_name_en, g.grade_name_te)}</option>)}
           </select>
 
-          <input type="number" className="input-control" placeholder={lang === 'te' ? 'కనీస పరిమాణం' : 'Min Qty'} value={filters.minQty} onChange={(e) => setFilters({ ...filters, minQty: e.target.value })} />
-          <input type="number" className="input-control" placeholder={lang === 'te' ? 'గరిష్ట ధర (₹)' : 'Max Price (₹)'} value={filters.maxPrice} onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })} />
+          <input type="number" className="input-control" placeholder={pick('Min Qty', 'కనీస పరిమాణం', 'न्यूनतम मात्रा')} value={filters.minQty} onChange={(e) => setFilters({ ...filters, minQty: e.target.value })} />
+          <input type="number" className="input-control" placeholder={pick('Max Price (₹)', 'గరిష్ట ధర (₹)', 'अधिकतम कीमत (₹)')} value={filters.maxPrice} onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })} />
 
           <select className="input-control" value={filters.sort} onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>
-            <option value="newest">{lang === 'te' ? 'కొత్తవి ముందు' : 'Sort: Newest'}</option>
-            <option value="price_asc">{lang === 'te' ? 'ధర: తక్కువ నుండి ఎక్కువ' : 'Price: Low to High'}</option>
-            <option value="price_desc">{lang === 'te' ? 'ధర: ఎక్కువ నుండి తక్కువ' : 'Price: High to Low'}</option>
-            <option value="harvest_date">{lang === 'te' ? 'కోత తేదీ ప్రకారం' : 'Harvest Date'}</option>
-            <option value="distance">{lang === 'te' ? 'దగ్గరి దూరం ప్రకారం' : 'Nearest First'}</option>
+            <option value="newest">{pick('Sort: Newest', 'కొత్తవి ముందు', 'क्रम: सबसे नए')}</option>
+            <option value="price_asc">{pick('Price: Low to High', 'ధర: తక్కువ నుండి ఎక్కువ', 'कीमत: कम से अधिक')}</option>
+            <option value="price_desc">{pick('Price: High to Low', 'ధర: ఎక్కువ నుండి తక్కువ', 'कीमत: अधिक से कम')}</option>
+            <option value="harvest_date">{pick('Harvest Date', 'కోత తేదీ ప్రకారం', 'कटाई तिथि के अनुसार')}</option>
+            <option value="distance">{pick('Nearest First', 'దగ్గరి దూరం ప్రకారం', 'सबसे नज़दीकी पहले')}</option>
           </select>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
           <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>
             <SlidersHorizontal size={15} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            {total} {lang === 'te' ? 'పంటలు లభించాయి' : 'listings found'}
+            {total} {pick('listings found', 'పంటలు లభించాయి', 'फसलें मिलीं')}
           </span>
           <button
             type="button"
@@ -212,7 +212,7 @@ export default function MarketplaceSearchPage() {
         <div className="card">{t('common.loading')}</div>
       ) : listings.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: 40 }}>
-          {lang === 'te' ? 'ఈ ఫిల్టర్లకు సరిపోయే పంటలు లేవు.' : 'No crop listings match your selected filters.'}
+          {pick('No crop listings match your selected filters.', 'ఈ ఫిల్టర్లకు సరిపోయే పంటలు లేవు.', 'आपके चुने गए फ़िल्टर से कोई फसल नहीं मिली।')}
         </div>
       ) : (
         <div className="grid-3">

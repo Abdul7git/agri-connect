@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 export default function PageBackBar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
 
   if (location.pathname === '/' || location.pathname === '/login') {
     return null;
@@ -48,7 +48,7 @@ export default function PageBackBar() {
           aria-label={t('nav.home')}
         >
           <Home size={17} />
-          <span>{lang === 'te' ? 'హోమ్' : 'Home'}</span>
+          <span>{t('nav.home')}</span>
         </button>
       </div>
     </div>

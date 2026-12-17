@@ -19,7 +19,7 @@ import { apiRequest } from '../utils/api';
 import MapLocationPicker from '../components/MapLocationPicker';
 
 export default function LoginOnboardingPage() {
-  const { lang, pick, t } = useLanguage();
+  const { lang, pick, pickName, t } = useLanguage();
   const { loginWithResponse } = useAuth();
   const { districts, mandals, villages, products } = useMasterData();
   const [searchParams] = useSearchParams();
@@ -159,7 +159,7 @@ export default function LoginOnboardingPage() {
       setOtpSent(true);
       setDevOtpHint(data.devOtp || '');
       if (data.devOtp) setOtp(data.devOtp);
-      setSuccessMsg(lang === 'te' ? data.te : data.en);
+      setSuccessMsg(pick(data.en, data.te, data.hi || 'OTP आपके मोबाइल नंबर पर भेजा गया है'));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -298,20 +298,20 @@ export default function LoginOnboardingPage() {
     {
       id: 'FARMER',
       icon: <Sprout size={20} />,
-      title: lang === 'te' ? 'రైతు' : 'Farmer',
-      sub: lang === 'te' ? 'పంట & పశువుల అమ్మకం' : 'Sell Crops & Livestock',
+      title: pick('Farmer', 'రైతు', 'किसान'),
+      sub: pick('Sell Crops & Livestock', 'పంట & పశువుల అమ్మకం', 'फसल और पशुधन बेचें'),
     },
     {
       id: 'BUYER',
       icon: <ShoppingBag size={20} />,
-      title: lang === 'te' ? 'కొనుగోలుదారు' : 'Buyer / Trader',
-      sub: lang === 'te' ? 'రైతుల నుండి నేరుగా కొనుగోలు' : 'Source Direct from Farms',
+      title: pick('Buyer / Trader', 'కొనుగోలుదారు', 'खरीदार / व्यापारी'),
+      sub: pick('Source Direct from Farms', 'రైతుల నుండి నేరుగా కొనుగోలు', 'सीधे खेतों से खरीदें'),
     },
     {
       id: 'AGRI_SELLER',
       icon: <Store size={20} />,
-      title: lang === 'te' ? 'అగ్రి సెల్లర్' : 'Agri Seller',
-      sub: lang === 'te' ? 'విత్తనాలు & ఎరువుల దుకాణం' : 'Seeds, Inputs & Tools Store',
+      title: pick('Agri Seller', 'అగ్రి సెల్లర్', 'कृषि विक्रेता'),
+      sub: pick('Seeds, Inputs & Tools Store', 'విత్తనాలు & ఎరువుల దుకాణం', 'बीज, उर्वरक और उपकरण स्टोर'),
     },
   ];
 
@@ -366,7 +366,7 @@ export default function LoginOnboardingPage() {
                 />
               </div>
               <div style={{ fontSize: '0.84rem', opacity: 0.92, fontWeight: 700, letterSpacing: '0.02em' }}>
-                {lang === 'te' ? 'గుంటూరు • కృష్ణా • బాపట్ల' : 'Farmers • Buyers • Agri Suppliers'}
+                {pick('Farmers • Buyers • Agri Suppliers', 'గుంటూరు • కృష్ణా • బాపట్ల', 'किसान • खरीदार • कृषि विक्रेता')}
               </div>
             </div>
 
@@ -385,40 +385,38 @@ export default function LoginOnboardingPage() {
               }}
             >
               <ShieldCheck size={14} />
-              <span>{lang === 'te' ? 'జీరో కమిషన్ • నేరుగా వాణిజ్యం' : 'Zero Commission • Direct Farm Trade'}</span>
+              <span>{pick('Zero Commission • Direct Farm Trade', 'జీరో కమిషన్ • నేరుగా వాణిజ్యం', 'शून्य कमीशन • सीधा कृषि व्यापार')}</span>
             </span>
 
             <h2 style={{ margin: '0 0 10px', fontSize: 'clamp(1.45rem, 2.2vw, 1.9rem)', fontWeight: 800, lineHeight: 1.2 }}>
               {isOnboardingStep
-                ? lang === 'te'
-                  ? 'మీ ఖాతా ప్రొఫైల్‌ను పూర్తి చేయండి'
-                  : 'Complete Your Profile to Get Started'
-                : lang === 'te'
-                ? 'రైతులు & కొనుగోలుదారుల విశ్వసనీయ డిజిటల్ వేదిక'
-                : 'Trusted Digital Marketplace for Indian Agriculture'}
+                ? pick('Complete Your Profile to Get Started', 'మీ ఖాతా ప్రొఫైల్‌ను పూర్తి చేయండి', 'शुरू करने के लिए अपनी प्रोफ़ाइल पूरी करें')
+                : pick('Trusted Digital Marketplace for Indian Agriculture', 'రైతులు & కొనుగోలుదారుల విశ్వసనీయ డిజిటల్ వేదిక', 'भारतीय कृषि के लिए विश्वसनीय डिजिटल बाज़ार')}
             </h2>
             <p style={{ margin: '0 0 24px', fontSize: '0.94rem', color: 'rgba(255,255,255,0.86)', lineHeight: 1.55 }}>
-              {lang === 'te'
-                ? 'పంటలు, పాడి పశువులు మరియు వ్యవసాయ ఇన్‌పుట్‌లను నేరుగా ఫోన్ & వాట్సాప్ ద్వారా కొనుగోలు చేయండి లేదా అమ్మండి.'
-                : 'List produce or dairy livestock in 2 simple steps, discover verified local traders, and connect directly via call or WhatsApp.'}
+              {pick(
+                'List produce or dairy livestock in 2 simple steps, discover verified local traders, and connect directly via call or WhatsApp.',
+                'పంటలు, పాడి పశువులు మరియు వ్యవసాయ ఇన్‌పుట్‌లను నేరుగా ఫోన్ & వాట్సాప్ ద్వారా కొనుగోలు చేయండి లేదా అమ్మండి.',
+                '2 आसान चरणों में फसल या दुधारू पशु सूचीबद्ध करें, सत्यापित स्थानीय व्यापारियों को खोजें और कॉल या व्हाट्सएप से सीधे जुड़ें।'
+              )}
             </p>
 
             <div style={{ display: 'grid', gap: 12 }}>
               {[
                 {
                   icon: <Sprout size={18} color="#fde047" />,
-                  title: lang === 'te' ? '2-దశల్లో పంట & పశువుల అమ్మకం' : '2-Step Crop & Livestock Listing',
-                  desc: lang === 'te' ? 'జాతి, పాల దిగుబడి, ధర & ఫోటోలతో వేగవంతమైన నమోదు' : 'Dedicated breed, yield, photos & location publishing',
+                  title: pick('2-Step Crop & Livestock Listing', '2-దశల్లో పంట & పశువుల అమ్మకం', '2 चरणों में फसल और पशुधन सूचीकरण'),
+                  desc: pick('Dedicated breed, yield, photos & location publishing', 'జాతి, పాల దిగుబడి, ధర & ఫోటోలతో వేగవంతమైన నమోదు', 'नस्ल, उपज, फ़ोटो और लोकेशन के साथ त्वरित प्रकाशन'),
                 },
                 {
                   icon: <ShieldCheck size={18} color="#86efac" />,
-                  title: lang === 'te' ? 'ధృవీకరించిన రైతులు & వ్యాపారులు' : 'Field-Verified Profiles',
-                  desc: lang === 'te' ? 'గుంటూరు, కృష్ణా, బాపట్ల కోఆర్డినేటర్ పర్యవేక్షణ' : 'Local coordinator verification & price benchmarks',
+                  title: pick('Field-Verified Profiles', 'ధృవీకరించిన రైతులు & వ్యాపారులు', 'फ़ील्ड-सत्यापित प्रोफ़ाइल'),
+                  desc: pick('Local coordinator verification & price benchmarks', 'గుంటూరు, కృష్ణా, బాపట్ల కోఆర్డినేటర్ పర్యవేక్షణ', 'स्थानीय समन्वयक सत्यापन और बाज़ार भाव मार्गदर्शन'),
                 },
                 {
                   icon: <Bot size={18} color="#bae6fd" />,
-                  title: lang === 'te' ? 'AI పంట డాక్టర్ & అగ్రి స్టోర్' : 'AI Crop Advisory & Certified Store',
-                  desc: lang === 'te' ? 'తెగుళ్ల గుర్తింపు & విత్తనాలు, ఎరువుల విచారణలు' : 'Photo pest scan, weather alerts & licensed input dealers',
+                  title: pick('AI Crop Advisory & Certified Store', 'AI పంట డాక్టర్ & అగ్రి స్టోర్', 'AI फसल सलाह और प्रमाणित स्टोर'),
+                  desc: pick('Photo pest scan, weather alerts & licensed input dealers', 'తెగుళ్ల గుర్తింపు & విత్తనాలు, ఎరువుల విచారణలు', 'फ़ोटो कीट जांच, मौसम अलर्ट और लाइसेंस प्राप्त विक्रेता'),
                 },
               ].map((feat) => (
                 <div
@@ -473,8 +471,8 @@ export default function LoginOnboardingPage() {
               fontWeight: 600,
             }}
           >
-            <span>🔒 {lang === 'te' ? 'ఒకే ఖాతా — వెబ్ & మొబైల్' : 'Single account across Web & Mobile'}</span>
-            <span>📞 {lang === 'te' ? 'రైతు హెల్ప్‌లైన్: 1800-180-1551' : 'Helpline: 1800-180-1551'}</span>
+            <span>🔒 {pick('Single account across Web & Mobile', 'ఒకే ఖాతా — వెబ్ & మొబైల్', 'वेब और मोबाइल के लिए एक ही खाता')}</span>
+            <span>📞 {pick('Helpline: 1800-180-1551', 'రైతు హెల్ప్‌లైన్: 1800-180-1551', 'किसान हेल्पलाइन: 1800-180-1551')}</span>
           </div>
         </aside>
 
@@ -489,13 +487,15 @@ export default function LoginOnboardingPage() {
                 <div>
                   <h1 style={{ margin: '0 0 4px', fontSize: '1.65rem', fontWeight: 800, color: '#111827' }}>
                     {otpRequired
-                      ? lang === 'te' ? 'మొబైల్ OTP లాగిన్' : 'Sign in with Mobile OTP'
-                      : lang === 'te' ? 'AgriConnect కు స్వాగతం' : 'Sign in to AgriConnect'}
+                      ? pick('Sign in with Mobile OTP', 'మొబైల్ OTP లాగిన్', 'मोबाइल OTP से लॉगिन करें')
+                      : pick('Sign in to AgriConnect', 'AgriConnect కు స్వాగతం', 'AgriConnect में लॉगिन करें')}
                   </h1>
                   <p style={{ margin: 0, fontSize: '0.92rem', color: '#4b5563' }}>
-                    {lang === 'te'
-                      ? 'మీ ఖాతా రకాన్ని ఎంచుకుని 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి'
-                      : 'Choose your account type and enter your 10-digit mobile number.'}
+                    {pick(
+                      'Choose your account type and enter your 10-digit mobile number.',
+                      'మీ ఖాతా రకాన్ని ఎంచుకుని 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి',
+                      'अपना खाता प्रकार चुनें और 10 अंकों का मोबाइल नंबर दर्ज करें।'
+                    )}
                   </p>
                 </div>
 
@@ -523,7 +523,7 @@ export default function LoginOnboardingPage() {
                   }}
                 >
                   <Lock size={13} />
-                  <span>{lang === 'te' ? 'అడ్మిన్' : 'Staff Login'}</span>
+                  <span>{pick('Staff Login', 'అడ్మిన్', 'स्टाफ लॉगिन')}</span>
                 </button>
               </div>
 
@@ -615,7 +615,7 @@ export default function LoginOnboardingPage() {
                     />
                     {devOtpHint && (
                       <div className="alert alert-info" style={{ marginTop: 10, marginBottom: 0 }}>
-                        {lang === 'te' ? 'డెమో OTP:' : 'Dev OTP:'} <strong>{devOtpHint}</strong>
+                        {pick('Dev OTP:', 'డెమో OTP:', 'डेमो OTP:')} <strong>{devOtpHint}</strong>
                       </div>
                     )}
                   </div>
@@ -632,7 +632,7 @@ export default function LoginOnboardingPage() {
                     {loading
                       ? t('common.loading')
                       : !otpRequired
-                      ? lang === 'te' ? 'లాగిన్ / కొనసాగించండి' : 'Sign In / Continue'
+                      ? pick('Sign In / Continue', 'లాగిన్ / కొనసాగించండి', 'लॉगिन करें / आगे बढ़ें')
                       : otpSent
                       ? t('auth.verifyOtp')
                       : t('auth.sendOtp')}
@@ -650,7 +650,7 @@ export default function LoginOnboardingPage() {
                     className="btn btn-outline"
                     style={{ width: '100%', marginTop: 10 }}
                   >
-                    {lang === 'te' ? 'మొబైల్ నంబర్ మార్చండి' : 'Change Mobile Number'}
+                    {pick('Change Mobile Number', 'మొబైల్ నంబర్ మార్చండి', 'मोबाइल नंबर बदलें')}
                   </button>
                 )}
               </form>
@@ -666,7 +666,7 @@ export default function LoginOnboardingPage() {
                 }}
               >
                 <div style={{ fontSize: '0.78rem', color: '#475569', marginBottom: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                  {lang === 'te' ? 'త్వరిత డెమో ఖాతాలు' : 'Quick Demo Fill'}
+                  {pick('Quick Demo Fill', 'త్వరిత డెమో ఖాతాలు', 'त्वरित डेमो खाते')}
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button
@@ -675,7 +675,7 @@ export default function LoginOnboardingPage() {
                     className="btn btn-outline"
                     style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.82rem', borderRadius: 999 }}
                   >
-                    🌾 Farmer • 9848011111
+                    🌾 {pick('Farmer', 'రైతు', 'किसान')} • 9848011111
                   </button>
                   <button
                     type="button"
@@ -683,7 +683,7 @@ export default function LoginOnboardingPage() {
                     className="btn btn-outline"
                     style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.82rem', borderRadius: 999 }}
                   >
-                    🛒 Buyer • 9912011111
+                    🛒 {pick('Buyer', 'కొనుగోలుదారు', 'खरीदार')} • 9912011111
                   </button>
                   <button
                     type="button"
@@ -691,7 +691,7 @@ export default function LoginOnboardingPage() {
                     className="btn btn-outline"
                     style={{ minHeight: 34, padding: '4px 12px', fontSize: '0.82rem', borderRadius: 999 }}
                   >
-                    🏪 Seller • 9701011111
+                    🏪 {pick('Seller', 'విక్రేత', 'विक्रेता')} • 9701011111
                   </button>
                 </div>
               </div>
@@ -705,23 +705,27 @@ export default function LoginOnboardingPage() {
                   <ShieldCheck size={22} />
                 </div>
                 <div>
-                  <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>Admin & Coordinator Portal</h1>
-                  <div style={{ fontSize: '0.86rem', color: '#64748b' }}>Authorized staff password authentication</div>
+                  <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800 }}>
+                    {pick('Admin & Coordinator Portal', 'అడ్మిన్ & కోఆర్డినేటర్ పోర్టల్', 'एडमिन और समन्वयक पोर्टल')}
+                  </h1>
+                  <div style={{ fontSize: '0.86rem', color: '#64748b' }}>
+                    {pick('Authorized staff password authentication', 'అధికృత సిబ్బంది పాస్‌వర్డ్ లాగిన్', 'अधिकृत स्टाफ पासवर्ड प्रमाणीकरण')}
+                  </div>
                 </div>
               </div>
 
               <form onSubmit={handleAdminPasswordLogin}>
                 <div className="input-group">
-                  <label className="input-label">Mobile Number</label>
+                  <label className="input-label">{pick('Mobile Number', 'మొబైల్ నంబర్', 'मोबाइल नंबर')}</label>
                   <input type="tel" className="input-control" value={mobile} onChange={(e) => setMobile(e.target.value)} required />
                 </div>
                 <div className="input-group">
-                  <label className="input-label">Password</label>
+                  <label className="input-label">{pick('Password', 'పాస్‌వర్డ్', 'पासवर्ड')}</label>
                   <input type="password" className="input-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
                 <button type="submit" disabled={loading} className="btn btn-primary btn-lg" style={{ width: '100%', borderRadius: 12 }}>
                   <KeyRound size={18} />
-                  <span>Login to Dashboard</span>
+                  <span>{pick('Login to Dashboard', 'డాష్‌బోర్డ్‌కు లాగిన్ అవ్వండి', 'डैशबोर्ड में लॉगिन करें')}</span>
                 </button>
                 <button
                   type="button"
@@ -732,7 +736,7 @@ export default function LoginOnboardingPage() {
                   className="btn btn-outline"
                   style={{ width: '100%', marginTop: 10, borderRadius: 12 }}
                 >
-                  Back to Farmer / Buyer Login
+                  {pick('Back to Farmer / Buyer Login', 'రైతు / కొనుగోలుదారు లాగిన్‌కు తిరిగి వెళ్ళండి', 'किसान / खरीदार लॉगिन पर वापस जाएं')}
                 </button>
               </form>
             </div>
@@ -748,12 +752,12 @@ export default function LoginOnboardingPage() {
                   <ShoppingBag size={18} /> {t('auth.roleBuyer')}
                 </button>
                 <button type="button" onClick={() => setMode('SELLER_PROFILE')} className="btn btn-outline">
-                  <Store size={18} /> {lang === 'te' ? 'విక్రేత (Agri Seller)' : 'Agri Input Seller'}
+                  <Store size={18} /> {pick('Agri Input Seller', 'విక్రేత (Agri Seller)', 'कृषि सामग्री विक्रेता')}
                 </button>
               </div>
               <h1 style={{ margin: '0 0 6px', fontSize: '1.45rem', fontWeight: 800 }}>{t('auth.farmerOnboarding')}</h1>
               <p style={{ margin: '0 0 16px', color: 'var(--text-secondary)' }}>
-                {lang === 'te' ? 'మీ వివరాలు ఒక్కసారి నమోదు చేస్తే సరిపోతుంది.' : 'Complete your simple farm profile once.'}
+                {pick('Complete your simple farm profile once.', 'మీ వివరాలు ఒక్కసారి నమోదు చేస్తే సరిపోతుంది.', 'एक बार अपनी सरल कृषि प्रोफ़ाइल पूरी करें।')}
               </p>
 
               <form onSubmit={handleCompleteFarmerProfile}>
@@ -763,7 +767,7 @@ export default function LoginOnboardingPage() {
                     type="text"
                     required
                     className="input-control"
-                    placeholder={lang === 'te' ? 'ఉదా: రామారావు' : 'e.g. Ramarao'}
+                    placeholder={pick('e.g. Ramarao', 'ఉదా: రామారావు', 'उदा. रामाराव')}
                     value={farmerForm.fullName}
                     onChange={(e) => setFarmerForm({ ...farmerForm, fullName: e.target.value })}
                   />
@@ -773,10 +777,10 @@ export default function LoginOnboardingPage() {
                   <label className="input-label">{t('auth.farmerCategory')}</label>
                   <div className="grid-2">
                     {[
-                      { id: 'INDIVIDUAL', en: 'Individual Farmer', te: 'సొంత రైతు' },
-                      { id: 'TENANT', en: 'Tenant Farmer', te: 'కౌలు రైతు' },
-                      { id: 'FPO', en: 'FPO', te: 'రైతు ఉత్పత్తిదారుల సంఘం (FPO)' },
-                      { id: 'COOPERATIVE', en: 'Cooperative', te: 'సహకార సంఘం' },
+                      { id: 'INDIVIDUAL', en: 'Individual Farmer', te: 'సొంత రైతు', hi: 'व्यक्तिगत किसान' },
+                      { id: 'TENANT', en: 'Tenant Farmer', te: 'కౌలు రైతు', hi: 'बटाईदार / किराएदार किसान' },
+                      { id: 'FPO', en: 'FPO', te: 'రైతు ఉత్పత్తిదారుల సంఘం (FPO)', hi: 'किसान उत्पादक संगठन (FPO)' },
+                      { id: 'COOPERATIVE', en: 'Cooperative', te: 'సహకార సంఘం', hi: 'सहकारी समिति' },
                     ].map((cat) => (
                       <button
                         key={cat.id}
@@ -785,7 +789,7 @@ export default function LoginOnboardingPage() {
                         className={`btn ${farmerForm.farmerCategory === cat.id ? 'btn-primary' : 'btn-outline'}`}
                       >
                         {farmerForm.farmerCategory === cat.id && <CheckCircle2 size={16} />}
-                        <span>{pick(cat.en, cat.te)}</span>
+                        <span>{pick(cat.en, cat.te, cat.hi)}</span>
                       </button>
                     ))}
                   </div>
@@ -802,7 +806,7 @@ export default function LoginOnboardingPage() {
                     >
                       <option value="">--</option>
                       {districts.map((d) => (
-                        <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>
+                        <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te, d.district_name_hi)}</option>
                       ))}
                     </select>
                   </div>
@@ -816,7 +820,7 @@ export default function LoginOnboardingPage() {
                     >
                       <option value="">--</option>
                       {filteredMandals.map((m) => (
-                        <option key={m.mandal_id} value={m.mandal_id}>{pick(m.mandal_name_en, m.mandal_name_te)}</option>
+                        <option key={m.mandal_id} value={m.mandal_id}>{pickName(m.mandal_name_en, m.mandal_name_te, m.mandal_name_hi)}</option>
                       ))}
                     </select>
                   </div>
@@ -838,14 +842,14 @@ export default function LoginOnboardingPage() {
                     >
                       <option value="">--</option>
                       {filteredVillages.map((v) => (
-                        <option key={v.village_id} value={v.village_id}>{pick(v.village_name_en, v.village_name_te)}</option>
+                        <option key={v.village_id} value={v.village_id}>{pickName(v.village_name_en, v.village_name_te, v.village_name_hi)}</option>
                       ))}
                     </select>
                   </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">{lang === 'te' ? 'మొత్తం పొలం (ఎకరాలు)' : 'Total Farm Land (Acres)'}</label>
+                  <label className="input-label">{pick('Total Farm Land (Acres)', 'మొత్తం పొలం (ఎకరాలు)', 'कुल कृषि भूमि (एकड़)')}</label>
                   <input
                     type="number"
                     step="0.5"
@@ -883,7 +887,7 @@ export default function LoginOnboardingPage() {
                   <ShoppingBag size={18} /> {t('auth.roleBuyer')}
                 </button>
                 <button type="button" onClick={() => setMode('SELLER_PROFILE')} className="btn btn-outline">
-                  <Store size={18} /> {lang === 'te' ? 'విక్రేత (Agri Seller)' : 'Agri Input Seller'}
+                  <Store size={18} /> {pick('Agri Input Seller', 'విక్రేత (Agri Seller)', 'कृषि सामग्री विक्रेता')}
                 </button>
               </div>
               <h1 style={{ margin: '0 0 16px', fontSize: '1.45rem', fontWeight: 800 }}>{t('auth.buyerOnboarding')}</h1>
@@ -900,20 +904,20 @@ export default function LoginOnboardingPage() {
                   <div className="input-group">
                     <label className="input-label">{t('auth.buyerCategory')}</label>
                     <select className="input-control" value={buyerForm.buyerCategory} onChange={(e) => setBuyerForm({ ...buyerForm, buyerCategory: e.target.value })}>
-                      <option value="WHOLESALER">Wholesaler</option>
-                      <option value="RETAILER">Retailer</option>
-                      <option value="MILLER">Miller / Rice Mill</option>
-                      <option value="EXPORTER">Exporter</option>
-                      <option value="AGGREGATOR">Aggregator</option>
-                      <option value="PROCESSOR">Processor</option>
-                      <option value="RETAIL_CHAIN">Retail Chain</option>
+                      <option value="WHOLESALER">{pick('Wholesaler', 'హోల్‌సేలర్', 'थोक व्यापारी')}</option>
+                      <option value="RETAILER">{pick('Retailer', 'రిటైలర్', 'खुदरा विक्रेता')}</option>
+                      <option value="MILLER">{pick('Miller / Rice Mill', 'మిల్లర్ / రైస్ మిల్', 'मिलर / राइस मिल')}</option>
+                      <option value="EXPORTER">{pick('Exporter', 'ఎగుమతిదారు', 'निर्यातक')}</option>
+                      <option value="AGGREGATOR">{pick('Aggregator', 'అగ్రిగేటర్', 'एग्रीगेटर / संग्रहकर्ता')}</option>
+                      <option value="PROCESSOR">{pick('Processor', 'ప్రాసెసర్', 'प्रोसेसर')}</option>
+                      <option value="RETAIL_CHAIN">{pick('Retail Chain', 'రిటైల్ చైన్', 'रिटेल चेन')}</option>
                     </select>
                   </div>
                   <div className="input-group">
                     <label className="input-label">{t('auth.district')}</label>
                     <select className="input-control" required value={buyerForm.districtId} onChange={(e) => setBuyerForm({ ...buyerForm, districtId: e.target.value })}>
                       {districts.map((d) => (
-                        <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>
+                        <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te, d.district_name_hi)}</option>
                       ))}
                     </select>
                   </div>
@@ -923,7 +927,7 @@ export default function LoginOnboardingPage() {
                   <input type="text" required className="input-control" value={buyerForm.addressLine} onChange={(e) => setBuyerForm({ ...buyerForm, addressLine: e.target.value })} />
                 </div>
                 <div className="input-group">
-                  <label className="input-label">{lang === 'te' ? 'ఆసక్తి ఉన్న పంటలు' : 'Preferred Products'}</label>
+                  <label className="input-label">{pick('Preferred Products', 'ఆసక్తి ఉన్న పంటలు', 'पसंदीदा फसलें / उत्पाद')}</label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {products.map((p) => {
                       const selected = buyerForm.preferredProductIds.includes(p.product_id);
@@ -940,7 +944,7 @@ export default function LoginOnboardingPage() {
                           className={`btn ${selected ? 'btn-primary' : 'btn-outline'}`}
                           style={{ minHeight: 38, padding: '6px 12px', fontSize: '0.88rem' }}
                         >
-                          {pick(p.product_name_en, p.product_name_te)}
+                          {pickName(p.product_name_en, p.product_name_te, p.product_name_hi)}
                         </button>
                       );
                     })}
@@ -963,49 +967,51 @@ export default function LoginOnboardingPage() {
                   <ShoppingBag size={18} /> {t('auth.roleBuyer')}
                 </button>
                 <button type="button" onClick={() => setMode('SELLER_PROFILE')} className="btn btn-primary">
-                  <Store size={18} /> {lang === 'te' ? 'విక్రేత (Agri Seller)' : 'Agri Input Seller'}
+                  <Store size={18} /> {pick('Agri Input Seller', 'విక్రేత (Agri Seller)', 'कृषि सामग्री विक्रेता')}
                 </button>
               </div>
               <h1 style={{ margin: '0 0 8px', fontSize: '1.45rem', fontWeight: 800 }}>
-                {lang === 'te' ? 'వ్యవసాయ సామాగ్రి విక్రేత నమోదు' : 'Agricultural Input Seller Registration'}
+                {pick('Agricultural Input Seller Registration', 'వ్యవసాయ సామాగ్రి విక్రేత నమోదు', 'कृषि सामग्री विक्रेता पंजीकरण')}
               </h1>
               <p style={{ margin: '0 0 18px', color: 'var(--text-secondary)' }}>
-                {lang === 'te'
-                  ? 'విత్తనాలు, ఎరువులు, పురుగుమందులు అమ్మడానికి మీ దుకాణం మరియు లైసెన్స్ వివరాలను నమోదు చేయండి.'
-                  : 'Submit your shop profile and regulatory Seed/Fertilizer/Pesticide licences for Admin verification.'}
+                {pick(
+                  'Submit your shop profile and regulatory Seed/Fertilizer/Pesticide licences for Admin verification.',
+                  'విత్తనాలు, ఎరువులు, పురుగుమందులు అమ్మడానికి మీ దుకాణం మరియు లైసెన్స్ వివరాలను నమోదు చేయండి.',
+                  'एडमिन सत्यापन के लिए अपनी दुकान का विवरण और बीज/उर्वरक/कीटनाशक लाइसेंस जमा करें।'
+                )}
               </p>
               <form onSubmit={handleCompleteSellerProfile}>
                 <div className="grid-2">
                   <div className="input-group">
-                    <label className="input-label">Business / Shop Name *</label>
+                    <label className="input-label">{pick('Business / Shop Name *', 'వ్యాపారం / దుకాణం పేరు *', 'व्यापार / दुकान का नाम *')}</label>
                     <input type="text" required className="input-control" value={sellerForm.businessName} onChange={(e) => setSellerForm({ ...sellerForm, businessName: e.target.value })} />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Owner Name *</label>
+                    <label className="input-label">{pick('Owner Name *', 'యజమాని పేరు *', 'मालिक का नाम *')}</label>
                     <input type="text" required className="input-control" value={sellerForm.ownerName} onChange={(e) => setSellerForm({ ...sellerForm, ownerName: e.target.value })} />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Email Address</label>
+                    <label className="input-label">{pick('Email Address', 'ఇమెయిల్ చిరునామా', 'ईमेल पता')}</label>
                     <input type="email" className="input-control" value={sellerForm.email} onChange={(e) => setSellerForm({ ...sellerForm, email: e.target.value })} />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Business Type *</label>
+                    <label className="input-label">{pick('Business Type *', 'వ్యాపార రకం *', 'व्यापार का प्रकार *')}</label>
                     <select className="input-control" value={sellerForm.businessType} onChange={(e) => setSellerForm({ ...sellerForm, businessType: e.target.value })}>
-                      <option value="RETAILER">Agri Input Retailer Shop</option>
-                      <option value="DISTRIBUTOR_RETAIL">Distributor & Retailer</option>
-                      <option value="WHOLESALER">Wholesale Dealer</option>
-                      <option value="COOPERATIVE_STORE">FPO / PACS Cooperative Store</option>
+                      <option value="RETAILER">{pick('Agri Input Retailer Shop', 'అగ్రి ఇన్‌పుట్ రిటైల్ దుకాణం', 'कृषि सामग्री खुदरा दुकान')}</option>
+                      <option value="DISTRIBUTOR_RETAIL">{pick('Distributor & Retailer', 'డిస్ట్రిబ్యూటర్ & రిటైలర్', 'वितरक और खुदरा विक्रेता')}</option>
+                      <option value="WHOLESALER">{pick('Wholesale Dealer', 'హోల్‌సేల్ డీలర్', 'थोक विक्रेता')}</option>
+                      <option value="COOPERATIVE_STORE">{pick('FPO / PACS Cooperative Store', 'FPO / PACS సహకార దుకాణం', 'FPO / PACS सहकारी स्टोर')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid-2">
                   <div className="input-group">
-                    <label className="input-label">GST Number (if applicable)</label>
+                    <label className="input-label">{pick('GST Number (if applicable)', 'GST నంబర్ (వర్తిస్తే)', 'GST नंबर (यदि लागू हो)')}</label>
                     <input type="text" className="input-control" placeholder="37AABCU9603R1ZM" value={sellerForm.gstNumber} onChange={(e) => setSellerForm({ ...sellerForm, gstNumber: e.target.value })} />
                   </div>
                   <div className="input-group">
-                    <label className="input-label">Complete Shop Address *</label>
+                    <label className="input-label">{pick('Complete Shop Address *', 'పూర్తి దుకాణం చిరునామా *', 'दुकान का पूरा पता *')}</label>
                     <input type="text" required className="input-control" value={sellerForm.shopAddress} onChange={(e) => setSellerForm({ ...sellerForm, shopAddress: e.target.value })} />
                   </div>
                 </div>
@@ -1015,14 +1021,14 @@ export default function LoginOnboardingPage() {
                     <label className="input-label">{t('auth.district')} *</label>
                     <select className="input-control" required value={sellerForm.districtId} onChange={(e) => setSellerForm({ ...sellerForm, districtId: e.target.value, mandalId: '', villageId: '' })}>
                       <option value="">--</option>
-                      {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pick(d.district_name_en, d.district_name_te)}</option>)}
+                      {districts.map((d) => <option key={d.district_id} value={d.district_id}>{pickName(d.district_name_en, d.district_name_te, d.district_name_hi)}</option>)}
                     </select>
                   </div>
                   <div className="input-group">
                     <label className="input-label">{t('auth.mandal')} *</label>
                     <select className="input-control" required value={sellerForm.mandalId} onChange={(e) => setSellerForm({ ...sellerForm, mandalId: e.target.value, villageId: '' })}>
                       <option value="">--</option>
-                      {sellerMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{pick(m.mandal_name_en, m.mandal_name_te)}</option>)}
+                      {sellerMandals.map((m) => <option key={m.mandal_id} value={m.mandal_id}>{pickName(m.mandal_name_en, m.mandal_name_te, m.mandal_name_hi)}</option>)}
                     </select>
                   </div>
                   <div className="input-group">
@@ -1042,13 +1048,13 @@ export default function LoginOnboardingPage() {
                       }}
                     >
                       <option value="">--</option>
-                      {sellerVillages.map((v) => <option key={v.village_id} value={v.village_id}>{pick(v.village_name_en, v.village_name_te)}</option>)}
+                      {sellerVillages.map((v) => <option key={v.village_id} value={v.village_id}>{pickName(v.village_name_en, v.village_name_te, v.village_name_hi)}</option>)}
                     </select>
                   </div>
                 </div>
 
                 <div className="input-group">
-                  <label className="input-label">Shop GPS Location</label>
+                  <label className="input-label">{pick('Shop GPS Location', 'దుకాణం GPS లొకేషన్', 'दुकान का GPS स्थान')}</label>
                   <MapLocationPicker
                     lat={sellerForm.latitude}
                     lng={sellerForm.longitude}
@@ -1057,48 +1063,50 @@ export default function LoginOnboardingPage() {
                 </div>
 
                 <div className="card" style={{ background: 'var(--bg-mint)', marginBottom: 14 }}>
-                  <strong style={{ display: 'block', marginBottom: 8 }}>Regulatory Licences (Provide at least one)</strong>
+                  <strong style={{ display: 'block', marginBottom: 8 }}>
+                    {pick('Regulatory Licences (Provide at least one)', 'నియంత్రణ లైసెన్సులు (కనీసం ఒకటి ఇవ్వండి)', 'नियामक लाइसेंस (कम से कम एक दें)')}
+                  </strong>
                   <div className="grid-2">
                     <div className="input-group">
-                      <label className="input-label">Seed Licence No.</label>
+                      <label className="input-label">{pick('Seed Licence No.', 'విత్తన లైసెన్స్ నం.', 'बीज लाइसेंस नंबर')}</label>
                       <input type="text" className="input-control" value={sellerForm.seedLicenceNo} onChange={(e) => setSellerForm({ ...sellerForm, seedLicenceNo: e.target.value })} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Seed Licence Valid Until</label>
+                      <label className="input-label">{pick('Seed Licence Valid Until', 'విత్తన లైసెన్స్ గడువు తేదీ', 'बीज लाइसेंस की वैधता तिथि')}</label>
                       <input type="date" className="input-control" value={sellerForm.seedLicenceValidUntil} onChange={(e) => setSellerForm({ ...sellerForm, seedLicenceValidUntil: e.target.value })} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Fertilizer Licence No.</label>
+                      <label className="input-label">{pick('Fertilizer Licence No.', 'ఎరువుల లైసెన్స్ నం.', 'उर्वरक लाइसेंस नंबर')}</label>
                       <input type="text" className="input-control" value={sellerForm.fertilizerLicenceNo} onChange={(e) => setSellerForm({ ...sellerForm, fertilizerLicenceNo: e.target.value })} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Fertilizer Valid Until</label>
+                      <label className="input-label">{pick('Fertilizer Valid Until', 'ఎరువుల లైసెన్స్ గడువు తేదీ', 'उर्वरक लाइसेंस की वैधता तिथि')}</label>
                       <input type="date" className="input-control" value={sellerForm.fertilizerLicenceValidUntil} onChange={(e) => setSellerForm({ ...sellerForm, fertilizerLicenceValidUntil: e.target.value })} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Pesticide Licence No.</label>
+                      <label className="input-label">{pick('Pesticide Licence No.', 'పురుగుమందుల లైసెన్స్ నం.', 'कीटनाशक लाइसेंस नंबर')}</label>
                       <input type="text" className="input-control" value={sellerForm.pesticideLicenceNo} onChange={(e) => setSellerForm({ ...sellerForm, pesticideLicenceNo: e.target.value })} />
                     </div>
                     <div className="input-group">
-                      <label className="input-label">Pesticide Valid Until</label>
+                      <label className="input-label">{pick('Pesticide Valid Until', 'పురుగుమందుల లైసెన్స్ గడువు తేదీ', 'कीटनाशक लाइसेंस की वैधता तिथि')}</label>
                       <input type="date" className="input-control" value={sellerForm.pesticideLicenceValidUntil} onChange={(e) => setSellerForm({ ...sellerForm, pesticideLicenceValidUntil: e.target.value })} />
                     </div>
                   </div>
 
                   <div className="grid-2">
                     <div className="input-group" style={{ marginBottom: 0 }}>
-                      <label className="input-label">Upload Licence Document(s) (PDF/Image)</label>
+                      <label className="input-label">{pick('Upload Licence Document(s) (PDF/Image)', 'లైసెన్స్ పత్రాలను అప్‌లోడ్ చేయండి (PDF/ఫోటో)', 'लाइसेंस दस्तावेज़ अपलोड करें (PDF/फ़ोटो)')}</label>
                       <input type="file" multiple accept="image/*,application/pdf" className="input-control" onChange={(e) => setSellerLicenceDocs(Array.from(e.target.files || []))} />
                     </div>
                     <div className="input-group" style={{ marginBottom: 0 }}>
-                      <label className="input-label">Upload Shop Photograph</label>
+                      <label className="input-label">{pick('Upload Shop Photograph', 'దుకాణం ఫోటో అప్‌లోడ్ చేయండి', 'दुकान की फ़ोटो अपलोड करें')}</label>
                       <input type="file" accept="image/*" className="input-control" onChange={(e) => setSellerShopPhoto(e.target.files?.[0] || null)} />
                     </div>
                   </div>
                 </div>
 
                 <button type="submit" disabled={loading} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-                  {loading ? t('common.loading') : 'Submit Seller Registration for Verification'}
+                  {loading ? t('common.loading') : pick('Submit Seller Registration for Verification', 'ధృవీకరణ కోసం విక్రేత నమోదును సమర్పించండి', 'सत्यापन के लिए विक्रेता पंजीकरण जमा करें')}
                 </button>
               </form>
             </div>

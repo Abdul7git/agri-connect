@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
  * Farm / Delivery Location Picker with Browser GPS + Google Maps embed preview
  */
 export default function MapLocationPicker({ lat, lng, onChange, readOnly = false }) {
-  const { lang, t } = useLanguage();
+  const { pick, t } = useLanguage();
   const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const safeLat = Number(lat || 16.3067).toFixed(5);
   const safeLng = Number(lng || 80.4365).toFixed(5);
@@ -63,7 +63,7 @@ export default function MapLocationPicker({ lat, lng, onChange, readOnly = false
           rel="noreferrer"
           style={{ color: 'var(--green-primary)', fontWeight: 700 }}
         >
-          {lang === 'te' ? 'Google Maps లో చూడండి ↗' : 'Open in Google Maps ↗'}
+          {pick('Open in Google Maps ↗', 'Google Maps లో చూడండి ↗', 'Google Maps में खोलें ↗')}
         </a>
       </div>
     </div>

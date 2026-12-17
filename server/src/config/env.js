@@ -16,7 +16,7 @@ module.exports = {
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'agriconnect_db',
+    database: process.env.DB_NAME || 'agri_connect',
     sqlitePath: process.env.SQLITE_PATH
       ? path.resolve(__dirname, '../..', process.env.SQLITE_PATH)
       : path.resolve(__dirname, '../../database/agriconnect_dev.sqlite'),

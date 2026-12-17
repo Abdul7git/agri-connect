@@ -90,15 +90,17 @@ async function runMigrations({ withMasterSeed = true } = {}) {
       multipleStatements: true,
       charset: 'utf8mb4',
     });
+    const dbName = /^[a-zA-Z0-9_]+$/.test(env.db.database) ? env.db.database : 'agri_connect';
     try {
       for (const file of schemaFiles) {
         const schemaPath = path.join(__dirname, 'migrations', file);
         if (fs.existsSync(schemaPath)) {
-          const sql = fs.readFileSync(schemaPath, 'utf8');
+          const rawSql = fs.readFileSync(schemaPath, 'utf8');
+          const sql = rawSql.replace(/\bagriconnect_db\b/g, dbName);
           await connection.query(sql);
         }
       }
-      console.log('[AgriConnect] MySQL schemas applied successfully.');
+      console.log(`[AgriConnect] MySQL schemas applied successfully to database "${dbName}".`);
     } finally {
       await connection.end();
     }

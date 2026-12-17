@@ -3,8 +3,26 @@ import { PhoneCall, MessageCircle, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiRequest } from '../../utils/api';
 
+const HI_ENQUIRY_STATUS = {
+  NEW: 'नई',
+  CONTACTED: 'संपर्क किया गया',
+  CLOSED: 'बंद',
+};
+
+const HI_BUYER_CATEGORY = {
+  WHOLESALER: 'थोक विक्रेता',
+  TRADER: 'व्यापारी',
+  RETAILER: 'खुदरा विक्रेता',
+  PROCESSOR: 'प्रोसेसर / मिल',
+  EXPORTER: 'निर्यातक',
+  COMMISSION_AGENT: 'कमीशन एजेंट',
+  FPO: 'FPO / सहकारी संस्था',
+  RESTAURANT_HOTEL: 'होटल / रेस्तरां',
+  DIRECT_CONSUMER: 'सीधा उपभोक्ता',
+};
+
 export default function FarmerEnquiriesPage() {
-  const { lang, pick, t } = useLanguage();
+  const { pick, pickName, t } = useLanguage();
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -32,7 +50,7 @@ export default function FarmerEnquiriesPage() {
       {loading ? (
         <div className="card">{t('common.loading')}</div>
       ) : enquiries.length === 0 ? (
-        <div className="card">{lang === 'te' ? 'ఇంకా విచారణలు రాలేదు.' : 'No buyer enquiries yet.'}</div>
+        <div className="card">{pick('No buyer enquiries yet.', 'ఇంకా విచారణలు రాలేదు.', 'अभी तक कोई खरीदार पूछताछ नहीं आई है।')}</div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {enquiries.map((e) => (
@@ -41,17 +59,17 @@ export default function FarmerEnquiriesPage() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <strong style={{ fontSize: '1.15rem' }}>{e.business_name}</strong>
-                    <span className="badge badge-blue">{e.buyer_category}</span>
-                    <span className="badge badge-green">{e.enquiry_status}</span>
+                    <span className="badge badge-blue">{pick(e.buyer_category, e.buyer_category, HI_BUYER_CATEGORY[e.buyer_category] || e.buyer_category)}</span>
+                    <span className="badge badge-green">{pick(e.enquiry_status, e.enquiry_status, HI_ENQUIRY_STATUS[e.enquiry_status] || e.enquiry_status)}</span>
                   </div>
                   <div style={{ color: 'var(--text-secondary)', marginTop: 4, fontWeight: 600 }}>
-                    {e.buyer_name} • {pick(e.district_name_en, e.district_name_te)}
+                    {e.buyer_name} • {pickName(e.district_name_en, e.district_name_te)}
                   </div>
                   <div style={{ marginTop: 8, fontWeight: 700, color: 'var(--green-primary)' }}>
-                    {pick(e.product_name_en, e.product_name_te)}
+                    {pickName(e.product_name_en, e.product_name_te)}
                     {Number(e.requested_quantity) > 0
-                      ? ` — ${e.requested_quantity} ${pick(e.unit_name_en, e.unit_name_te)}`
-                      : ` — ${lang === 'te' ? 'పరిమాణం నేరుగా మాట్లాడుకోవాలి' : 'Interested to buy (discuss quantity)'}`}
+                      ? ` — ${e.requested_quantity} ${pickName(e.unit_name_en, e.unit_name_te)}`
+                      : ` — ${pick('Interested to buy (discuss quantity)', 'పరిమాణం నేరుగా మాట్లాడుకోవాలి', 'खरीदने के इच्छुक (मात्रा पर सीधे बात करें)')}`}
                     {e.offered_price ? ` • ₹${e.offered_price}` : ''}
                   </div>
                   {e.message_text && <p style={{ margin: '6px 0 0', color: 'var(--text-secondary)' }}>"{e.message_text}"</p>}
@@ -78,7 +96,7 @@ export default function FarmerEnquiriesPage() {
                   </a>
                   {e.enquiry_status !== 'CLOSED' && (
                     <button type="button" onClick={() => updateStatus(e.enquiry_id, 'CLOSED')} className="btn btn-outline">
-                      <CheckCircle size={18} /> {lang === 'te' ? 'ముగించు' : 'Close'}
+                      <CheckCircle size={18} /> {pick('Close', 'ముగించు', 'बंद करें')}
                     </button>
                   )}
                 </div>
